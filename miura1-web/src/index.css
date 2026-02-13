@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Mono:wght@400;700&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --color-pld-orange: #FF5A00;
+  --color-pld-dark: #0B0B0C;
+  --font-mono: "Space Mono", monospace;
+  --font-sans: "Inter", sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #0B0B0C;
+  color: white;
+  font-family: 'Inter', sans-serif;
+  overflow: hidden;
+  /* Scroll controlled by R3F ScrollControls */
+}
+
+.font-mono {
+  font-family: 'Space Mono', monospace;
+}
