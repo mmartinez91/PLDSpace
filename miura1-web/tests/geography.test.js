@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { surfacePosition, destination, toLocal, EARTH_RADIUS_M, LAUNCH_SITE } from '../src/utils/geography.js';
+import { sampleFlight } from '../src/utils/flightModel.js';
+import { verticalExtent, cameraPose } from '../src/utils/vehiclePose.js';
+import { createMissionStore } from '../src/utils/missionStore.js';
+
+test('geographic coordinate axes and altitude have independent geometric oracles', () => {
+  assert.deepEqual(surfacePosition(0, 0), [EARTH_RADIUS_M, 0, -0]);
+  const pole = surfacePosition(90, 0);
+  assert.ok(Math.abs(pole[1] - EARTH_RADIUS_M) < 1e-8);
+  assert.ok(Math.abs(pole[0]) < 1e-8);
+  for (const t of [0, 103, 170, 285, 306]) {
+    const f = sampleFlight(t);
+    assert.ok(Math.abs(Math.hypot(...f.ecef) - EARTH_RADIUS_M - f.altitudeM) < 1e-6);
+  }
+  const origin = toLocal(surfacePosition(LAUNCH_SITE.lat, LAUNCH_SITE.lon));
+  assert.ok(origin.every(x => Math.abs(x) < 1e-8));
+  const up = toLocal(surfacePosition(LAUNCH_SITE.lat, LAUNCH_SITE.lon, 1000));
+  assert.ok(Math.abs(up[1] - 1000) < 1e-6);
+});
+test('southwest scenario remains southwest and covers the intended great-circle distance', () => {
+  const end = destination(40000);
+  assert.ok(end.lat < LAUNCH_SITE.lat && end.lon < LAUNCH_SITE.lon);
+  const a = surfacePosition(LAUNCH_SITE.lat, LAUNCH_SITE.lon);
+  const b = surfacePosition(end.lat, end.lon);
+  const angle = Math.acos(a.reduce((sum, x, i) => sum + x*b[i], 0) / EARTH_RADIUS_M**2);
+  assert.ok(Math.abs(angle*EARTH_RADIUS_M - 40000) < 1e-5);
+});
+test('vehicle envelope and cameras stay above sea throughout descent', () => {
+  for (let t = 170; t <= 306; t += 0.05) {
+    const f = sampleFlight(t);
+    assert.ok(f.y - verticalExtent(f.tilt) >= -1e-8);
+    for (const mobile of [false, true]) for (const wide of [false, true]) {
+      assert.ok(cameraPose(f, mobile, wide).position[1] >= 4);
+    }
+  }
+});
+test('parachute inflation is reversible, bounded and independent of playback history', () => {
+  assert.equal(sampleFlight(284).parachute, 0);
+  assert.equal(sampleFlight(287).parachute, 0.5);
+  assert.equal(sampleFlight(290).parachute, 1);
+  const state = sampleFlight(287);
+  sampleFlight(306);
+  assert.deepEqual(sampleFlight(287), state);
+  assert.equal(sampleFlight(0).parachute, 0);
+});
+test('clock preserves wall time at low frame rate and views preserve mission time', () => {
+  const store = createMissionStore(0);
+  store.setReady(true); store.setRate(1); store.toggle();
+  for (let i = 0; i < 20; i++) store.tick(0.5);
+  assert.equal(store.getSnapshot().time, 10);
+  store.setView('spain'); store.setView('regional');
+  assert.equal(store.getSnapshot().time, 10);
+  assert.equal(store.getSnapshot().view, 'regional');
+});
+
