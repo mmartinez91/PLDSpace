@@ -16,6 +16,8 @@ npm run build
 npm run preview
 ```
 
+Para probar la reproducción en Chromium, ejecuta `npx playwright install chromium --only-shell` una vez. Después de `npm run build`, ejecuta `npm run test:e2e` con el puerto 4173 libre. Playwright inicia y detiene el servidor de vista previa.
+
 En Windows, si el lanzador global de npm está roto pero las dependencias están
 instaladas, los equivalentes son `node node_modules/vite/bin/vite.js`,
 `node node_modules/eslint/bin/eslint.js .`,
