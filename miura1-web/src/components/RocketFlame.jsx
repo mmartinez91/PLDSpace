@@ -3,15 +3,20 @@ import { useFrame } from '@react-three/fiber';
 import { missionStore } from '../utils/missionStore';
 import { sampleFlight, smoothstep } from '../utils/flightModel';
 
+import { missionData } from '../data/missionData';
+
+const { ignition, cutoff } = missionData.animation;
 export default function RocketFlame() {
   const flame = useRef(), light = useRef();
   useFrame(() => {
     const { time } = missionStore.getSnapshot();
     const flight = sampleFlight(time);
-    const intensity = flight.engineOn ? (0.35 + 0.65 * smoothstep((time + 2) / 2)) : 0;
+    const intensity = smoothstep((time - ignition) / -ignition) * smoothstep((cutoff - time) / 0.45);
     flame.current.visible = flight.engineOn;
     // Mission-time flicker freezes on pause and reproduces exactly when seeking.
-    flame.current.scale.set(1, intensity * (1 + Math.sin(time * 47) * 0.08), 1);
+    const width = Math.sqrt(intensity) * (1 + 0.45 * smoothstep(flight.altitudeKm / 24));
+    const pulse = 1 + 0.035 * Math.sin(time * 13) + 0.018 * Math.sin(time * 7);
+    flame.current.scale.set(width, intensity * pulse, width);
     light.current.intensity = intensity * 65;
   });
   return <group>

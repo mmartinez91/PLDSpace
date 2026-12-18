@@ -2,14 +2,18 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Object3D } from 'three';
 import { missionStore } from '../utils/missionStore';
+import { smoothstep } from '../utils/flightModel';
+import { missionData } from '../data/missionData';
+
+const { ignition } = missionData.animation;
 export default function SmokeParticles({ count = 60 }) {
   const mesh = useRef();
   const dummy = useMemo(() => new Object3D(), []);
   useFrame(() => {
     const { time } = missionStore.getSnapshot();
-    mesh.current.visible = time > -2 && time < 28;
+    mesh.current.visible = time > ignition && time < 28;
     if (!mesh.current.visible) return;
-    const p = (time + 2) / 30;
+    const p = (time - ignition) / (28 - ignition);
     for (let i = 0; i < count; i++) {
       const angle = i * 2.39996;
       const spread = 0.4 + p * (5 + i % 9);
@@ -18,7 +22,7 @@ export default function SmokeParticles({ count = 60 }) {
       dummy.updateMatrix();
       mesh.current.setMatrixAt(i, dummy.matrix);
     }
-    mesh.current.material.opacity = 0.30 * (1 - p);
+    mesh.current.material.opacity = 0.30 * smoothstep(p * 12) * (1 - smoothstep(p));
     mesh.current.instanceMatrix.needsUpdate = true;
   });
   return <instancedMesh ref={mesh} args={[null, null, count]} visible={false} frustumCulled={false}>

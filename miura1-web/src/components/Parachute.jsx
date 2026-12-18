@@ -13,11 +13,11 @@ export default function Parachute() {
   const rig = useRef(), canopy = useRef();
   useFrame(() => {
     const flight = sampleFlight(missionStore.getSnapshot().time);
-    rig.current.visible = flight.parachute > 0 && !flight.finished;
+    rig.current.visible = flight.parachute > 0;
     // Prescribed nose attachment, not a measured recovery harness position.
     const [x, y, z] = noseOffset(flight.tilt, flight.yaw);
     rig.current.position.set(x, flight.y + y, z);
-    canopy.current.scale.set(flight.parachute, Math.max(0.08, flight.parachute), flight.parachute);
+    canopy.current.scale.set(flight.parachute, flight.parachute, flight.parachute);
   });
   return <group ref={rig} visible={false}>
     <group ref={canopy}>

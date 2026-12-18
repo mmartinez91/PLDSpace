@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Vector3 } from 'three';
@@ -7,7 +7,6 @@ import LocalTrajectory from './LocalTrajectory';
 import { mapPosition, MAP_SCALE } from '../utils/regionalMap';
 import LaunchTower from './LaunchTower';
 import Earth from './World/Earth';
-import RegionalMap from './World/RegionalMap';
 import { useMission } from '../utils/useMission';
 import LaunchSite from './World/LaunchSite';
 import SmokeParticles from './Particles';
@@ -15,7 +14,9 @@ import Parachute from './Parachute';
 import { missionStore, isGeographic } from '../utils/missionStore';
 import { sampleFlight } from '../utils/flightModel';
 import { cameraPose } from '../utils/vehiclePose';
-import { surfacePosition, LAUNCH_SITE, EARTH_RADIUS_M } from '../utils/geography';
+import { surfacePosition, LAUNCH_SITE } from '../utils/geography';
+
+const RegionalMap = lazy(() => import('./World/RegionalMap'));
 
 export default function Experience() {
   const selectedView = useMission(s => s.view);
@@ -45,14 +46,13 @@ export default function Experience() {
     controls.current.enabled = geographic;
     rocket.current.position.set(0, flight.y, 0);
     rocket.current.rotation.set(0, flight.yaw, flight.tilt);
-    rocket.current.visible = !flight.finished;
     ground.current.position.set(-flight.track[0], 0, -flight.track[2]);
     splash.current.visible = flight.finished;
     const cameraKey = view + ':' + inspect;
-    const vehicleTarget = new Vector3(...mapPosition(flight.lat, flight.lon, flight.y + 9 * flight.parachute));
+    const vehicleTarget = geographic && inspect && new Vector3(...mapPosition(flight.lat, flight.lon, flight.y + 9 * flight.parachute));
     if (lastView.current !== cameraKey) {
-      camera.near = geographic ? 0.000001 : 0.1;
-      camera.far = geographic ? 1000 : EARTH_RADIUS_M * 3;
+      camera.near = geographic ? (inspect ? 0.000001 : 0.01) : 0.5;
+      camera.far = geographic ? 1000 : 100000;
       camera.updateProjectionMatrix();
       if (geographic) {
         const regional = view === 'regional';
@@ -98,7 +98,7 @@ export default function Experience() {
       camera.position.set(...pose.position);
       camera.lookAt(...pose.target);
     }
-  });
+  }, -1.5);
   return <>
     <color attach="background" args={['#040b13']} />
     <ambientLight intensity={0.8} color="#9ab6db" />

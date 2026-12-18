@@ -47,11 +47,10 @@ export default function RegionalMap() {
     vehicleFrame.current.quaternion.setFromRotationMatrix(basis.makeBasis(east, up, south));
     rocket.current.position.set(0, state.y, 0);
     rocket.current.rotation.set(0, state.yaw, state.tilt);
-    rocket.current.visible = !state.finished;
     const distant = camera.position.distanceTo(marker.current.position) > 0.03;
     marker.current.visible = distant;
     if (label.current) label.current.style.display = distant ? 'block' : 'none';
-  }, -1); // Before drei's Html projects the label, so a paused seek never leaves it one frame behind.
+  }, -0.5); // Before drei's Html projects the label, so a paused seek never leaves it one frame behind.
   return <group>
     <mesh ref={earth} geometry={geometry}><meshBasicMaterial map={texture} map-colorSpace={SRGBColorSpace} map-anisotropy={8} side={DoubleSide} /></mesh>
     <MapDetail />
@@ -66,7 +65,7 @@ export default function RegionalMap() {
       <Line points={[launch, karman]} color="#8baec8" lineWidth={1} dashed dashSize={0.06} gapSize={0.03} />
       <Html position={karman} occlude={[earth]} center style={{ pointerEvents:'none', color:'#c8d7e5', fontSize:10, whiteSpace:'nowrap' }}>100 km · Kármán</Html>
       <Html position={launch} center style={{ pointerEvents:'none', color:'#c8d7e5', fontSize:10, whiteSpace:'nowrap' }}>El Arenosillo · origen aproximado</Html>
-      <Html position={toMap(sampleFlight(missionData.animation.apogee).ecef)} occlude={[earth]} center style={{ pointerEvents:'none', color:'#ffa05b', fontSize:11, whiteSpace:'nowrap', transform:'translateY(-20px)' }}>{missionData.apogeeKm} km · apogeo</Html>
+      <Html position={toMap(sampleFlight(missionData.animation.apogee).ecef)} occlude={[earth]} center style={{ pointerEvents:'none', color:'#ffa05b', fontSize:11, whiteSpace:'nowrap', transform:'translateY(-52px)' }}>{missionData.apogeeKm} km · apogeo</Html>
     </group>}
   </group>;
 }

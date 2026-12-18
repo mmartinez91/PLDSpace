@@ -18,3 +18,31 @@ test('shared time, playback, pause and backward seeking', async ({ page }) => {
   await expect(page.locator('canvas')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('map loads on demand and returning to cinematic preserves time and canvas size', async ({ page }) => {
+  const errors = [];
+  const maps = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  page.on('request', request => {
+    if (request.url().includes('/RegionalMap-')) maps.push(request.url());
+  });
+  await page.goto('/#t=170');
+  await expect(page.getByRole('button', { name: 'Reproducir misión' })).toBeEnabled();
+  expect(maps).toHaveLength(0);
+  await page.getByRole('button', { name: 'Trayectoria', exact: true }).click();
+  await expect(page.locator('.map-vehicle-label')).toBeVisible();
+  expect(maps).toHaveLength(1);
+  await page.getByRole('button', { name: /Seguir MIURA/ }).click();
+  await expect(page.locator('.map-vehicle-label')).toBeHidden();
+  await page.getByRole('button', { name: 'España', exact: true }).click();
+  await page.getByRole('button', { name: 'Volver al mapa' }).click();
+  await expect(page.locator('.map-vehicle-label')).toBeVisible();
+  await page.getByRole('button', { name: 'Cinemática' }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('canvas')).toHaveAttribute('width', '390');
+  await expect(page.getByRole('slider')).toHaveValue('170');
+  expect(errors).toEqual([]);
+});

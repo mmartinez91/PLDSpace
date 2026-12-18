@@ -24,9 +24,9 @@ test('profile is finite, bounded, ascending then descending over its entire doma
     previous = flight.altitudeKm;
   }
 });
-test('position and vertical velocity are continuous at interpolation knots', () => {
+test('position and vertical velocity are continuous before water contact', () => {
   const epsilon = 0.0001;
-  for (const time of [0, 30, 103, 170, 240, 285, 306]) {
+  for (const time of [0, 30, 103, 170, 240, 285, 287, 289, 305.95]) {
     const left = sampleFlight(time - epsilon), middle = sampleFlight(time), right = sampleFlight(time + epsilon);
     assert.ok(Math.abs(right.altitudeKm - left.altitudeKm) < 0.001);
     const before = (middle.altitudeKm - left.altitudeKm) / epsilon;
@@ -96,3 +96,21 @@ test('seeking pauses, subscribers detach and invalid controls are ignored', () =
   assert.equal(calls, previous);
 });
 
+
+test('vertical clearance, ballistic coast and aerodynamic braking', () => {
+  const { cutoff, apogee, recovery } = missionData.animation;
+  const height = t => sampleFlight(t).altitudeM;
+  const descentSpeed = t => (height(t - 0.1) - height(t)) * 10;
+  assert.equal(sampleFlight(5).downrangeM, 0);
+  assert.ok(height(5) > missionData.vehicle.height);
+  for (const t of [cutoff + 1, apogee - 1]) {
+    const acceleration = height(t + 1) - 2 * height(t) + height(t - 1);
+    assert.ok(Math.abs(acceleration + missionData.dynamics.gravity) < 1e-6);
+  }
+  assert.ok(descentSpeed(270) < descentSpeed(245));
+  assert.ok(descentSpeed(recovery + 5) < descentSpeed(recovery) / 2);
+  assert.ok(descentSpeed(306) > 0 && descentSpeed(306) < descentSpeed(290));
+  assert.ok(height(305.999) > 0 && height(305.999) < 0.1);
+  assert.equal(height(306), 0);
+  assert.equal(sampleFlight(306).downrangeM, missionData.route.downrangeM);
+});

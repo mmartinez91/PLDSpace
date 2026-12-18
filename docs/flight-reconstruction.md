@@ -29,12 +29,32 @@ esa mezcla, la afirmación de superar 100 km y la recuperación exitosa implíci
 `src/data/missionData.js` separa resultados publicados de parámetros de
 animación. `src/utils/flightModel.js` produce un estado determinista por instante.
 
-La altitud se interpola con segmentos Hermite continuos en posición y velocidad.
-Los nodos interiores (30/103/170/240/285 s), su velocidad vertical, la ignición a
-T−2 s, las actitudes y el recorrido horizontal **son aproximaciones visuales**.
-En particular, T+103 s es un parámetro de reconstrucción y no una medición
-validada aquí. No se reproduce una serie de telemetría, navegación real,
-aerodinámica, consumo de propelente ni dinámica de paracaídas.
+### Dinámica simplificada · 18 de diciembre de 2026
+
+El perfil en `src/utils/trajectory.js` usa segundos y metros. Se conservan
+los resultados publicados de [PLD Space](https://www.pldspace.com/miura-1.html)
+de 46 km y 306 s. Los tiempos intermedios, la actitud y los coeficientes son
+hipótesis de animación. No se ha ajustado una serie de telemetría.
+
+- Desde reposo se interpola el ascenso propulsado con una cúbica que llega
+  al corte estimado (103 s) con la posición y velocidad del tramo balístico.
+  Entre el corte y el apogeo supuesto (170 s), la altura es
+  `46000 − 9,7 × (170 − t)² / 2`. Se ignora la resistencia durante este tramo.
+- Desde el apogeo se integra la velocidad vertical descendente con aceleración
+  `9,7 − (k + 0,006 × apertura²) × exp(−altura / 8000) × velocidad²`.
+  La densidad exponencial y las resistencias efectivas simplifican la atmósfera
+  y el frenado. Se ajustó k por bisección hasta obtener altura cero a 306 s.
+  El valor depende del paso y de los demás parámetros. Si cambian, hay que
+  recalibrarlo y comprobar la altura justo antes del contacto.
+- Se precalcula una tabla con el método del punto medio a 20 Hz. La interpolación
+  cúbica entre muestras conserva sus velocidades y permite avanzar o retroceder
+  sin depender de los fotogramas. El vuelo termina al tocar el agua con velocidad
+  descendente. No se simulan el impacto ni las operaciones posteriores.
+- El vehículo asciende en vertical durante los primeros 8 s. La velocidad
+  horizontal aumenta hasta el corte, permanece constante hasta el apogeo y
+  disminuye al descender. El giro balístico y la oscilación amortiguada bajo la
+  cúpula son visuales. Faltan empuje y masa variables, viento, aerofrenos y
+  dinámica de seis grados de libertad.
 
 La escena local usa metros: el STL mide 12,5 m y la altitud se convierte de km
 a metros. El pivote es el centro geométrico, no un centro de masas medido. Una

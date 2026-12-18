@@ -6,6 +6,8 @@ export const missionData = {
   site: 'El Arenosillo · Huelva', apogeeKm: 46, duration: flightEvents.end,
   vehicle: { height: 12.5, diameter: 0.7, stages: 1, propellant: 'LOX / queroseno' },
   animation: flightEvents,
+  // Illustrative SI parameters calibrated to the published apogee and flight duration.
+  dynamics: { gravity: 9.7, scaleHeight: 8000, drag: 0.000302710819, chuteDrag: 0.006, pitchStart: 8 },
   recovery: { inflationSeconds: 4, canopyDiameterM: 6, status: 'illustrative' },
   route: { downrangeM: 40000, bearingDeg: 225, status: 'illustrative' },
   sources: [

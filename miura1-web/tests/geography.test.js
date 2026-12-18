@@ -70,3 +70,16 @@ test('vehicle leans along its route, not across it', () => {
   const lean = Math.hypot(x, z), track = Math.hypot(f.track[0], f.track[2]);
   assert.ok(lean > 1 && (x * f.track[0] + z * f.track[2]) / (lean * track) > 0.999999);
 });
+
+test('camera framing stays continuous through canopy deployment in every local view', () => {
+  for (const mobile of [false, true]) for (const wide of [false, true]) {
+    let previous;
+    for (let t = 278; t < 291; t += 0.01) {
+      const flight = sampleFlight(t);
+      const { position, target } = cameraPose(flight, mobile, wide);
+      const framing = [position[0], position[1] - flight.y, position[2], target[1] - flight.y];
+      if (previous) assert.ok(framing.every((v, i) => Math.abs(v - previous[i]) < 0.1));
+      previous = framing;
+    }
+  }
+});

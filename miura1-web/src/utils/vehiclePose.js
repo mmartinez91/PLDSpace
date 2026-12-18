@@ -1,3 +1,5 @@
+import { missionData } from '../data/missionData.js';
+import { smoothstep } from './trajectory.js';
 // Conservative rotated bounding box, including fins: half height 6.25m, half width 0.82m.
 export function verticalExtent(tilt) {
   return Math.abs(Math.cos(tilt)) * 6.25 + Math.abs(Math.sin(tilt)) * 0.82;
@@ -14,10 +16,15 @@ export function noseOffset(tilt, yaw, halfLength = 6.25) {
   return [forward * Math.cos(yaw), Math.cos(tilt) * halfLength, -forward * Math.sin(yaw)];
 }
 export function cameraPose(flight, mobile = false, wide = false) {
-  const distance = wide ? 105 : flight.parachute > 0 ? 60 : mobile ? 34 : 25;
-  const targetY = flight.y + (flight.parachute > 0 ? 9 : 0);
+  // Ease out before deployment, keeping both the canopy and the vehicle in frame.
+  const { recovery } = missionData.animation;
+  const reveal = smoothstep((flight.time - recovery + 6) / (6 + missionData.recovery.inflationSeconds));
+  const ascent = smoothstep(flight.altitudeKm / missionData.apogeeKm);
+  const base = mobile ? 34 : 25;
+  const distance = wide ? 105 : base + (60 - base) * reveal;
+  const targetY = flight.y + 9 * flight.parachute;
   return {
-    position: [distance * 0.65, Math.max(4, targetY + (wide ? 45 : 6)), distance],
+    position: [distance * (0.65 + 0.23 * ascent), targetY + (wide ? 45 : 6 - 4 * ascent), distance],
     target: [mobile ? 0 : -5, targetY, 0],
   };
 }
