@@ -1,11 +1,21 @@
 name: MIURA 1
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publicar la web verificada en GitHub Pages
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      SITE_BASE: /${{ github.event.repository.name }}/
     defaults:
       run:
         working-directory: miura1-web
@@ -23,3 +33,22 @@ jobs:
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run test:e2e
       - run: npm audit --audit-level=high
+
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && inputs.publish
+        with:
+          path: miura1-web/dist
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.publish
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency: github-pages
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

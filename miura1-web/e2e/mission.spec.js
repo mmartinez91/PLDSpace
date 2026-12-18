@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('shared time, playback, pause and backward seeking', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('/#t=15');
+  await page.goto('./#t=15');
   const time = page.getByRole('slider', { name: 'Tiempo de misión' });
   const play = page.getByRole('button', { name: 'Reproducir misión' });
   await expect(play).toBeEnabled();
@@ -29,7 +29,7 @@ test('map loads on demand and returning to cinematic preserves time and canvas s
   page.on('request', request => {
     if (request.url().includes('/RegionalMap-')) maps.push(request.url());
   });
-  await page.goto('/#t=170');
+  await page.goto('./#t=170');
   await expect(page.getByRole('button', { name: 'Reproducir misión' })).toBeEnabled();
   expect(maps).toHaveLength(0);
   await page.getByRole('button', { name: 'Trayectoria', exact: true }).click();
