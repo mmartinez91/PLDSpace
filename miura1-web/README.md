@@ -44,7 +44,9 @@ instaladas, los equivalentes son `node node_modules/vite/bin/vite.js`,
 - `src/components/Timeline.jsx`: navegación.
 - `tests/flightModel.test.js`: regresiones con el runner nativo de Node.
 
-Los STL de `public/` son recursos locales existentes. La textura terrestre se
+Los STL de `public/` son los modelos de referencia de la aplicación. El repositorio
+no documenta su autoría ni su licencia. Queda pendiente confirmar ambos datos.
+La textura terrestre se
 sirve localmente; su procedencia está en `public/textures/README.md`. No hay
 peticiones a proveedores de mapas durante la reproducción. `App.jsx` carga
 `Scene.jsx` (three.js, R3F y drei) de forma diferida: narración y controles se
