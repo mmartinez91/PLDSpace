@@ -7,6 +7,7 @@ export function createVehiclePaint() {
   canvas.width = 768;
   canvas.height = 4096;
   const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
   const scale = canvas.height / missionData.vehicle.height;
   const y = metres => canvas.height - metres * scale;
   function band(at, width, color) {

@@ -30,7 +30,20 @@ function Altitude() {
 function SelectedInstant() {
   return useMission(s => formatTime(s.time));
 }
-export default function Overlay() {
+function retryScene() {
+  const { time } = missionStore.getSnapshot();
+  window.history.replaceState(null, '', '#t=' + time.toFixed(1));
+  window.location.reload();
+}
+
+function failureDescription(error) {
+  if (error.message === 'WebGL 2 unavailable') return 'WebGL 2 no disponible';
+  if (error.message === 'WebGL context lost') return 'Se perdió la conexión con la GPU';
+  if (/import|module|fetch|network|load/i.test(error.message)) return 'Falló la descarga 3D';
+  return 'No se pudo iniciar el 3D';
+}
+
+export default function Overlay({ failure }) {
   const view = useMission(s => s.view), ready = useMission(s => s.ready), inspect = useMission(s => s.inspect);
   const chapter = useMission(s => sampleFlight(s.time).chapter);
   const finished = useMission(s => s.time >= duration);
@@ -80,13 +93,16 @@ export default function Overlay() {
         <FlightChart />
         <div className="chart-labels"><span>{formatTime(0)}</span><span>{apogeeKm} km máx.</span><span>{formatTime(duration)}</span></div>
         <dl><div><dt>Apogeo publicado</dt><dd>{apogeeKm} km</dd></div><div><dt>Duración publicada</dt><dd>{duration} s</dd></div><div><dt>Altura del vehículo</dt><dd>{decimal(vehicle.height)} m</dd></div><div><dt>Propelentes</dt><dd>{vehicle.propellant}</dd></div></dl>
-        <p className="model-note">Trayectoria y tiempos intermedios aproximados. Mapa regional a escala real; marcador ampliado. Arrastra para girar y usa la rueda para acercar.</p>
+        <p className="model-note">Trayectoria y tiempos intermedios aproximados. {failure ? 'La vista 2D conserva los controles de reproducción.' : 'Mapa regional a escala real. Arrastra para girar y usa la rueda para acercar.'}</p>
         <button className="sources-button" onClick={() => { missionStore.pause(); dialog.current.showModal(); }}>Datos y fuentes <span aria-hidden="true">↗</span></button>
       </aside>
-      <div className="view-selector" role="group" aria-label="Vista de cámara">
+      {failure ? <div className="view-selector recovery-controls">
+        <span role="status">Vista 2D · {failureDescription(failure)}</span>
+        <button onClick={retryScene}>Reintentar 3D</button>
+      </div> : <div className="view-selector" role="group" aria-label="Vista de cámara">
         {VIEWS.map(id => <button key={id} aria-pressed={view === id} onClick={() => missionStore.setView(id)}>{VIEW_LABELS[id]}</button>)}
-      </div>
-      {isGeographic(view) && <button className="vehicle-focus" aria-pressed={inspect} onClick={() => missionStore.setInspect(!inspect)}>{inspect ? 'Volver al mapa' : 'Seguir MIURA 1 · escala real'}</button>}
+      </div>}
+      {!failure && isGeographic(view) && <button className="vehicle-focus" aria-pressed={inspect} onClick={() => missionStore.setInspect(!inspect)}>{inspect ? 'Volver al mapa' : 'Seguir MIURA 1 · escala real'}</button>}
       <div className="fan-credit">Una experiencia fan de <a href="https://proyingel.es/" target="_blank" rel="noreferrer">Proyingel</a>.<br />Proyecto independiente, no afiliado a PLD Space.</div>
     </main>
     {shareMessage && <div className="share-feedback" role="status"><span>{shareMessage}</span><input aria-label="Enlace para compartir" readOnly value={shareLink} onFocus={event => event.target.select()} /><button aria-label="Cerrar enlace para compartir" onClick={() => setShareMessage('')}>Cerrar</button></div>}

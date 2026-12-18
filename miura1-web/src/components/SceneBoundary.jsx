@@ -1,13 +1,9 @@
 import { Component } from 'react';
+
+// Both the DOM and the R3F root forward failures to the same recovery UI.
 export default class SceneBoundary extends Component {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(error) { this.props.onFailure?.(error); }
-
-  render() {
-    if (this.state.failed && this.props.onFailure) return null;
-    if (this.state.failed) return <div className="scene-error" role="alert"><h2>No hemos podido abrir la escena 3D.</h2><p>Comprueba tu conexión y la aceleración gráfica del navegador.</p><button onClick={() => window.location.reload()}>Reintentar</button></div>;
-    return this.props.children;
-  }
+  componentDidCatch(error) { this.props.onFailure(error); }
+  render() { return this.state.failed ? null : this.props.children; }
 }
-

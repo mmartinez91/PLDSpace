@@ -52,3 +52,47 @@ test('the production site ships without third-party STL files', () => {
   const files = readdirSync(new URL('../dist/', import.meta.url), { recursive: true });
   expect(files.filter(path => /\.stl$/i.test(path))).toEqual([]);
 });
+
+test('without WebGL the 2D flight still plays and a retry preserves the selected time', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('retry')) return;
+    sessionStorage.setItem('retry', '1');
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+      return type === 'webgl2' ? null : original.call(this, type, ...args);
+    };
+  });
+  await page.goto('./#t=15');
+  await expect(page.getByText(/WebGL 2 no disponible/)).toBeVisible();
+  await expect(page.locator('.flight-profile')).toBeVisible();
+  await page.getByRole('button', { name: 'Reproducir misión' }).click();
+  const slider = page.getByRole('slider');
+  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(15);
+  await page.getByRole('button', { name: 'Pausar misión' }).click();
+  const paused = Number(await slider.inputValue());
+  await page.getByRole('button', { name: 'Reintentar 3D' }).click();
+  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reproducir misión' })).toBeEnabled();
+  expect(Number(await slider.inputValue())).toBeCloseTo(paused, 1);
+});
+
+test('missing 3D module leaves a playable flight profile', async ({ page }) => {
+  await page.route('**/Scene-*.js', route => route.abort());
+  await page.goto('./#t=170');
+  await expect(page.locator('.flight-profile')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reproducir misión' })).toBeEnabled();
+});
+
+test('3D starts without multisampling if the first context request fails', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type, options) {
+      if (type === 'webgl2' && options?.antialias) return null;
+      return original.call(this, type, options);
+    };
+  });
+  await page.goto('./#t=75');
+  await expect(page.getByRole('button', { name: 'Reproducir misión' })).toBeEnabled();
+  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('.flight-profile')).toHaveCount(0);
+});

@@ -32,3 +32,25 @@
 .vehicle-focus{position:absolute;bottom:62px;left:52%;transform:translateX(-50%);padding:8px 12px;border:1px solid var(--accent);border-radius:4px;background:#07111de8;color:var(--accent);font:10px monospace;white-space:nowrap}
 .map-vehicle-label{pointer-events:none;color:#fff3df;font:10px monospace;white-space:nowrap;transform:translateY(-20px);background:#07111dcc;padding:4px 6px;border-radius:3px}
 @media(max-width:760px){.vehicle-focus{bottom:82px;left:0;transform:none;font-size:8px;padding:7px}.map-vehicle-label{font-size:8px}}
+
+.flight-profile {
+  position: absolute;
+  left: 56%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  width: min(36vw, 58vh);
+  max-height: 78%;
+}
+.recovery-controls {
+  align-items: center;
+  font: 11px monospace;
+  color: #b9cddd;
+  padding-left: 12px;
+  white-space: nowrap;
+}
+.recovery-controls button { color: var(--accent); }
+@media (max-width: 760px) {
+  .flight-profile { left: 44%; top: 47%; width: 66%; max-height: 37%; }
+  .recovery-controls { font-size: 9px; white-space: normal; width: max-content; max-width: 100%; }
+  .recovery-controls button { white-space: nowrap; }
+}

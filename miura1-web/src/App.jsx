@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import FlightProfile from './components/FlightProfile';
 import Timeline from './components/Timeline';
 import Overlay from './components/Overlay';
 import SceneBoundary from './components/SceneBoundary';
@@ -8,6 +9,7 @@ import { timeFromHash } from './utils/flightModel';
 const Scene = lazy(() => import('./components/Scene'));
 
 export default function App() {
+  const [failure, setFailure] = useState(null);
   useEffect(() => {
     const onKey = event => {
       if (event.target.closest('button, input, select, textarea, a, dialog') || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -29,12 +31,16 @@ export default function App() {
   }, []);
   return <div className="app">
     <div className="scene">
-      <SceneBoundary>
-        <Suspense fallback={<div className="loading-notice" role="status">Preparando la escena · 0%</div>}><Scene /></Suspense>
-      </SceneBoundary>
+      {failure ? <FlightProfile /> : (
+        <SceneBoundary onFailure={setFailure}>
+          <Suspense fallback={<div className="loading-notice" role="status">Preparando la escena · 0%</div>}>
+            <Scene onFailure={setFailure} />
+          </Suspense>
+        </SceneBoundary>
+      )}
     </div>
     <div className="scene-shade" aria-hidden="true" />
-    <Overlay />
+    <Overlay failure={failure} />
     <Timeline />
   </div>;
 }

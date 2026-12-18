@@ -9,7 +9,7 @@ const Rocket = forwardRef(function Rocket({ children, ...props }, ref) {
   const hull = useMemo(createHull, []);
   const fin = useMemo(createFin, []);
   const paint = useMemo(createVehiclePaint, []);
-  useEffect(() => () => paint.dispose(), [paint]);
+  useEffect(() => () => paint?.dispose(), [paint]);
   return <group ref={ref} {...props}>
     <group position={[0, -missionData.vehicle.height / 2, 0]}>
       <mesh geometry={hull}>
