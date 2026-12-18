@@ -13,11 +13,13 @@ export function smoothstep(value) {
   return x * x * (3 - 2 * x);
 }
 
+const brakes = missionData.airbrakes;
+export const brakeOpening = t => smoothstep((t - brakes.start) / brakes.openingSeconds);
 export const inflation = t => smoothstep((t - animation.recovery) / recovery.inflationSeconds);
 
 // Downward speed is positive. Drag increases with air density and canopy area.
 function acceleration(t, height, speed) {
-  const resistance = drag + chuteDrag * inflation(t) ** 2;
+  const resistance = drag + brakes.drag * brakeOpening(t) + chuteDrag * inflation(t) ** 2;
   return gravity - resistance * Math.exp(-height / scaleHeight) * speed ** 2;
 }
 

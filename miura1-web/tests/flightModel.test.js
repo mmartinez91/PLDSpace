@@ -114,3 +114,16 @@ test('vertical clearance, ballistic coast and aerodynamic braking', () => {
   assert.equal(height(306), 0);
   assert.equal(sampleFlight(306).downrangeM, missionData.route.downrangeM);
 });
+
+test('illustrative airbrakes open progressively on reentry and rewind with mission time', () => {
+  const { start, openingSeconds } = missionData.airbrakes;
+  assert.ok(start > missionData.animation.apogee);
+  assert.ok(start + openingSeconds < missionData.animation.recovery);
+  assert.equal(sampleFlight(start).airbrakes, 0);
+  const mid = start + openingSeconds / 2;
+  assert.equal(sampleFlight(mid).airbrakes, 0.5);
+  assert.equal(sampleFlight(start + openingSeconds).airbrakes, 1);
+  assert.equal(sampleFlight(306).airbrakes, 1);
+  assert.equal(sampleFlight(mid).airbrakes, 0.5);
+  assert.equal(sampleFlight(0).airbrakes, 0);
+});

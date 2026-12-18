@@ -58,8 +58,8 @@ perfil nominal de 153 km/750 s de la guía de cargas útiles.
 
 La [auditoría de fidelidad](../docs/fidelity-audit.md) registra los defectos
 pendientes, las evidencias y las puertas de validación para convertir este
-prototipo visual en un demostrador técnico. Mapa regional y paracaídas están disponibles;
-dinámica física, aerofrenos, umbilicales y ajuste a telemetría siguen pendientes.
+prototipo visual en un demostrador técnico. La recreación incluye mapa regional, aerofrenos y paracaídas. La
+dinámica es simplificada. Quedan pendientes los umbilicales y el ajuste a telemetría.
 
 
 

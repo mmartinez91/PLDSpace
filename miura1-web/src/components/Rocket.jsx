@@ -1,3 +1,4 @@
+import Airbrakes from './Airbrakes';
 import { forwardRef, useMemo } from 'react';
 import { useLoader } from '@react-three/fiber';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
@@ -33,6 +34,7 @@ const Rocket = forwardRef(function Rocket({ children, ...props }, ref) {
       <group position={[0, -6.25, 0]}>
       <mesh geometry={geometry}><meshStandardMaterial color="#e9eceb" metalness={0.35} roughness={0.42} /></mesh>
       <mesh position={[0, 6.8, 0.365]}><planeGeometry args={[0.38, 3.0]} /><meshStandardMaterial map={label} roughness={0.65} /></mesh>
+      <Airbrakes />
       <RocketFlame />
       {children}
       </group>

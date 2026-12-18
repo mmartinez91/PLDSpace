@@ -1,7 +1,7 @@
 import { missionData, chapters } from '../data/missionData.js';
 import { destination, surfacePosition, trackOffset } from './geography.js';
 import { bodyCentre, trackYaw } from './vehiclePose.js';
-import { altitudeAt, downrangeAt, attitudeAt, inflation } from './trajectory.js';
+import { altitudeAt, downrangeAt, attitudeAt, inflation, brakeOpening } from './trajectory.js';
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 export { smoothstep } from './trajectory.js';
 export function sanitizeTime(value) {
@@ -24,7 +24,7 @@ export function sampleFlight(value) {
     time, altitudeKm, chapter, progress: (time - missionData.animation.start) / (missionData.duration - missionData.animation.start),
     engineOn: time >= ignition && time < cutoff,
     finished: time >= missionData.duration,
-    altitudeM: altitudeKm * 1000, downrangeM, lat, lon, parachute, tilt,
+    altitudeM: altitudeKm * 1000, downrangeM, lat, lon, parachute, tilt, airbrakes: brakeOpening(time),
     ecef: surfacePosition(lat, lon, altitudeKm * 1000),
     // Route displacement from the pad and body yaw, both in the [east, up, south] local frame.
     track: trackOffset(downrangeM, bearingDeg), yaw: trackYaw(bearingDeg),

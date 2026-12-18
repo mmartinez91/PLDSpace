@@ -41,7 +41,11 @@ hipótesis de animación. No se ha ajustado una serie de telemetría.
   Entre el corte y el apogeo supuesto (170 s), la altura es
   `46000 − 9,7 × (170 − t)² / 2`. Se ignora la resistencia durante este tramo.
 - Desde el apogeo se integra la velocidad vertical descendente con aceleración
-  `9,7 − (k + 0,006 × apertura²) × exp(−altura / 8000) × velocidad²`.
+  `9,7 − (k + 0,00011 × aerofreno + 0,006 × apertura²) × exp(−altura / 8000) × velocidad²`.
+  La variable aerofreno aumenta de 0 a 1 entre T+205 y T+214 s y se mantiene
+  hasta el contacto. La apertura corresponde al paracaídas. La ponencia A-11
+  confirma el uso de aerofrenos en reentrada. Los cuatro paneles, sus bisagras,
+  la posición, el ángulo y los tiempos son aproximaciones para la animación.
   La densidad exponencial y las resistencias efectivas simplifican la atmósfera
   y el frenado. Se ajustó k por bisección hasta obtener altura cero a 306 s.
   El valor depende del paso y de los demás parámetros. Si cambian, hay que
@@ -53,7 +57,7 @@ hipótesis de animación. No se ha ajustado una serie de telemetría.
 - El vehículo asciende en vertical durante los primeros 8 s. La velocidad
   horizontal aumenta hasta el corte, permanece constante hasta el apogeo y
   disminuye al descender. El giro balístico y la oscilación amortiguada bajo la
-  cúpula son visuales. Faltan empuje y masa variables, viento, aerofrenos y
+  cúpula son visuales. Faltan empuje y masa variables, viento y
   dinámica de seis grados de libertad.
 
 La escena local usa metros: el STL mide 12,5 m y la altitud se convierte de km
