@@ -20,10 +20,12 @@ export default function App() {
     };
     const onVisibility = () => { if (document.hidden) missionStore.pause(); };
     const onHash = () => missionStore.seek(timeFromHash(window.location.hash));
+    onHash();
     document.addEventListener('keydown', onKey);
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('hashchange', onHash);
     return () => {
+      missionStore.pause();
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('hashchange', onHash);

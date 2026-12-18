@@ -1,7 +1,5 @@
 import { root } from './reactRoot';
-import './index.css'
-import App from './App.jsx'
+import './index.css';
+import Site from './Site';
 
-root.render(
-  <App />
-);
+root.render(<Site />);

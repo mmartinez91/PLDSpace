@@ -1,10 +1,18 @@
-# MIURA 1 · La noche que miramos arriba
+# Órbita · Proyectos de PLD Space
 
-Una recreación interactiva en 3D del vuelo del 7 de octubre de 2023 desde El Arenosillo, Huelva, hasta el Atlántico.
+[Visitar la web](https://mmartinez91.github.io/PLDSpace/) · [MIURA 5](https://mmartinez91.github.io/PLDSpace/#miura-5) · [Cronología](https://mmartinez91.github.io/PLDSpace/#cronologia) · [Fuentes públicas](https://mmartinez91.github.io/PLDSpace/#fuentes)
+
+Órbita reúne las fichas de MIURA 1, MIURA 5, MIURA 9, MIURA Next, LINCE y SPARK. Explora las etapas de MIURA 5 o abre el [simulador de MIURA 1](https://mmartinez91.github.io/PLDSpace/#t=-10) para revivir el vuelo del 7 de octubre de 2023.
 
 **Este proyecto es obra de un fan de PLD Space, externo a la compañía.** Lo desarrolla Manuel Martínez (Proyingel) de forma independiente, sin afiliación, patrocinio ni aprobación oficial de PLD Space.
 
-## Explora el vuelo
+## Criterio editorial y OSINT
+
+Cada ficha enlaza publicaciones de acceso público. Las especificaciones de diseño, las previsiones de calendario y los resultados de vuelos se identifican por separado. Las ilustraciones del archivo son originales y conceptuales. La escala no es comparable entre las fichas.
+
+La revisión es manual. Para añadir un dato, registra el documento original en [projects.js](miura1-web/src/data/projects.js), vincúlalo al apartado correspondiente y actualiza la fecha de revisión. Si dos previsiones difieren, indica su fecha y procedencia. Las pruebas validan las referencias internas. La vigencia del contenido requiere comprobar las fuentes.
+
+## Explora el vuelo de MIURA 1
 
 Sigue al cohete desde la rampa, cambia de cámara y compara la vista local con el mapa del golfo de Cádiz. Puedes pausar el vuelo con la barra espaciadora, retroceder o avanzar con las flechas y compartir un instante con un enlace como `#t=220` para ver los aerofrenos.
 
@@ -22,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-Abre la dirección local que muestra Vite en un navegador con WebGL 2. La [guía de desarrollo](miura1-web/README.md) explica los controles, la compilación, ESLint y las pruebas con Node y Playwright.
+Abre la dirección que muestra Vite. El archivo funciona sin WebGL y la recreación de MIURA 1 ofrece una vista 2D si WebGL 2 no está disponible. La [guía de desarrollo](miura1-web/README.md) explica los controles, la compilación, ESLint y las pruebas con Node y Playwright.
 
 ## Licencia y créditos
 

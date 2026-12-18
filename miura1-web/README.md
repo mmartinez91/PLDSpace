@@ -1,7 +1,8 @@
-# MIURA 1 · Proyingel
+# Órbita · Proyingel
 
-Recreación 3D fan e independiente del vuelo de prueba de PLD Space del
-7 de octubre de 2023. React, Vite y React Three Fiber. No afiliada a PLD Space.
+Archivo fan independiente de los proyectos de PLD Space. Incluye la recreación del vuelo de MIURA 1 del 7 de octubre de 2023.
+
+`src/Site.jsx` gestiona las rutas. `src/components/Archive.jsx` presenta las fichas y la cronología de `src/data/projects.js`. Los enlaces `#t=…` cargan el simulador bajo demanda.
 
 ## Desarrollo
 

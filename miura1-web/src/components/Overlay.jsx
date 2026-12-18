@@ -70,7 +70,7 @@ export default function Overlay({ failure }) {
   }
   return <div className="interface">
     <header className="site-header">
-      <a className="brand" href="https://proyingel.es/" target="_blank" rel="noreferrer"><span className="brand-symbol" aria-hidden="true">p/</span><span>PROYINGEL<small>EXPERIENCIAS</small></span></a>
+      <a className="brand" href="#inicio" aria-label="Volver a Órbita"><span className="brand-symbol" aria-hidden="true">←</span><span>ÓRBITA<small>PROYECTOS</small></span></a>
       <span className="header-mission">MIURA 1 <span>/</span> ARCHIVO DE VUELO</span>
       <button className="share-button" onClick={share}>Compartir <span aria-hidden="true">↗</span></button>
     </header>
