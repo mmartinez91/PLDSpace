@@ -9,6 +9,8 @@ test('historical outcomes stay distinct from the nominal payload guide', () => {
   assert.equal(missionData.duration, 306);
   assert.equal(sampleFlight(170).altitudeKm, 46);
   assert.equal(sampleFlight(306).altitudeKm, 0);
+  assert.equal(sampleFlight(missionData.animation.start).progress, 0);
+  assert.equal(sampleFlight(missionData.duration).progress, 1);
 });
 test('profile is finite, bounded, ascending then descending over its entire domain', () => {
   let previous = 0;

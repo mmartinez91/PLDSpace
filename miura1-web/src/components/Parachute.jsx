@@ -5,6 +5,7 @@ import { DoubleSide } from 'three';
 import { missionStore } from '../utils/missionStore';
 import { sampleFlight } from '../utils/flightModel';
 import { missionData } from '../data/missionData';
+import { noseOffset } from '../utils/vehiclePose';
 
 const radius = missionData.recovery.canopyDiameterM / 2;
 
@@ -14,7 +15,8 @@ export default function Parachute() {
     const flight = sampleFlight(missionStore.getSnapshot().time);
     rig.current.visible = flight.parachute > 0 && !flight.finished;
     // Prescribed nose attachment, not a measured recovery harness position.
-    rig.current.position.set(-Math.sin(flight.tilt) * 6.25, flight.y + Math.cos(flight.tilt) * 6.25, 0);
+    const [x, y, z] = noseOffset(flight.tilt, flight.yaw);
+    rig.current.position.set(x, flight.y + y, z);
     canopy.current.scale.set(flight.parachute, Math.max(0.08, flight.parachute), flight.parachute);
   });
   return <group ref={rig} visible={false}>

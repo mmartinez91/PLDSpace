@@ -12,13 +12,13 @@ import { useMission } from '../utils/useMission';
 import LaunchSite from './World/LaunchSite';
 import SmokeParticles from './Particles';
 import Parachute from './Parachute';
-import { missionStore } from '../utils/missionStore';
+import { missionStore, isGeographic } from '../utils/missionStore';
 import { sampleFlight } from '../utils/flightModel';
 import { cameraPose } from '../utils/vehiclePose';
 import { surfacePosition, LAUNCH_SITE, EARTH_RADIUS_M } from '../utils/geography';
 
 export default function Experience() {
-  const { view: selectedView } = useMission();
+  const selectedView = useMission(s => s.view);
   const rocket = useRef(), ground = useRef(), splash = useRef();
   const local = useRef(), map = useRef(), controls = useRef();
   const lastView = useRef('');
@@ -39,14 +39,14 @@ export default function Experience() {
   useFrame(({ camera, size }) => {
     const { time, view, inspect } = missionStore.getSnapshot();
     const flight = sampleFlight(time);
-    const geographic = view === 'spain' || view === 'regional';
+    const geographic = isGeographic(view);
     local.current.visible = !geographic;
     map.current.visible = geographic;
     controls.current.enabled = geographic;
     rocket.current.position.set(0, flight.y, 0);
-    rocket.current.rotation.set(0, 0, flight.tilt);
+    rocket.current.rotation.set(0, flight.yaw, flight.tilt);
     rocket.current.visible = !flight.finished;
-    ground.current.position.set(flight.downrangeM / Math.sqrt(2), 0, -flight.downrangeM / Math.sqrt(2));
+    ground.current.position.set(-flight.track[0], 0, -flight.track[2]);
     splash.current.visible = flight.finished;
     const cameraKey = view + ':' + inspect;
     const vehicleTarget = new Vector3(...mapPosition(flight.lat, flight.lon, flight.y + 9 * flight.parachute));
@@ -115,7 +115,7 @@ export default function Experience() {
         <mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[5, 5.15, 64]} /><meshBasicMaterial color="#9ac3d6" transparent opacity={0.25} /></mesh>
       </group>
     </group>
-    <group ref={map} visible={false}><Suspense fallback={null}>{['spain', 'regional'].includes(selectedView) && <RegionalMap />}</Suspense></group>
+    <group ref={map} visible={false}><Suspense fallback={null}>{isGeographic(selectedView) && <RegionalMap />}</Suspense></group>
     <OrbitControls ref={controls} enablePan={false} enableDamping={false} />
   </>;
 }

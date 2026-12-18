@@ -15,6 +15,11 @@ export function destination(distanceM, bearingDeg = 225) {
   const lon = longitude + Math.atan2(Math.sin(bearing) * Math.sin(arc) * Math.cos(latitude), Math.cos(arc) - Math.sin(latitude) * Math.sin(lat));
   return { lat: lat * 180 / Math.PI, lon: lon * 180 / Math.PI };
 }
+// Flat local displacement along a bearing, in the same [east, up, south] frame as toLocal.
+export function trackOffset(distanceM, bearingDeg) {
+  const bearing = radians(bearingDeg);
+  return [distanceM * Math.sin(bearing), 0, -distanceM * Math.cos(bearing)];
+}
 export function toLocal(position) {
   const origin = surfacePosition(LAUNCH_SITE.lat, LAUNCH_SITE.lon);
   const lat = radians(LAUNCH_SITE.lat), lon = radians(LAUNCH_SITE.lon);

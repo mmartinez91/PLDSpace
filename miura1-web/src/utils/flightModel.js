@@ -1,6 +1,6 @@
 import { missionData, chapters } from '../data/missionData.js';
-import { destination, surfacePosition } from './geography.js';
-import { bodyCentre } from './vehiclePose.js';
+import { destination, surfacePosition, trackOffset } from './geography.js';
+import { bodyCentre, trackYaw } from './vehiclePose.js';
 
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 export const smoothstep = value => { const p = clamp(value, 0, 1); return p * p * (3 - 2 * p); };
@@ -34,13 +34,16 @@ export function sampleFlight(value) {
   const tilt = ballisticTilt * (1 - parachute) - 0.2 * parachute;
   // 40km downrange is a nominal scenario, not a measured SN1 impact location.
   const downrangeM = missionData.route.downrangeM * smoothstep(time / missionData.duration);
-  const { lat, lon } = destination(downrangeM, missionData.route.bearingDeg);
+  const { bearingDeg } = missionData.route;
+  const { lat, lon } = destination(downrangeM, bearingDeg);
   return {
-    time, altitudeKm, chapter, progress: (time + 10) / 316,
+    time, altitudeKm, chapter, progress: (time - missionData.animation.start) / (missionData.duration - missionData.animation.start),
     engineOn: time >= ignition && time < cutoff,
     finished: time >= missionData.duration,
     altitudeM: altitudeKm * 1000, downrangeM, lat, lon, parachute, tilt,
     ecef: surfacePosition(lat, lon, altitudeKm * 1000),
+    // Route displacement from the pad and body yaw, both in the [east, up, south] local frame.
+    track: trackOffset(downrangeM, bearingDeg), yaw: trackYaw(bearingDeg),
     // Camera-relative local frame: vehicle, rig and terrain all use metres.
     x: 0, y: bodyCentre(altitudeKm * 1000, tilt), z: 0,
   };

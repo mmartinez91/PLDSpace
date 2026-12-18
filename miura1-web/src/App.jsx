@@ -1,13 +1,11 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Canvas } from '@react-three/fiber';
 import Timeline from './components/Timeline';
-import Loader from './components/Loader';
 import Overlay from './components/Overlay';
 import SceneBoundary from './components/SceneBoundary';
 import { missionStore } from './utils/missionStore';
 import { timeFromHash } from './utils/flightModel';
 
-const Experience = lazy(() => import('./components/Experience'));
+const Scene = lazy(() => import('./components/Scene'));
 
 export default function App() {
   useEffect(() => {
@@ -32,15 +30,12 @@ export default function App() {
   return <div className="app">
     <div className="scene">
       <SceneBoundary>
-        <Canvas frameloop="demand" dpr={[1, 1.5]} camera={{ fov: 42, near: 0.1, far: 4000, position: [17, 11, 25] }} gl={{ antialias: true, alpha: false }} fallback={<div className="scene-error" role="alert">Tu navegador no dispone de WebGL. Activa la aceleración gráfica para ver la misión.</div>}>
-          <Suspense fallback={null}><Experience /></Suspense>
-        </Canvas>
+        <Suspense fallback={<div className="loading-notice" role="status">Preparando la escena · 0%</div>}><Scene /></Suspense>
       </SceneBoundary>
     </div>
     <div className="scene-shade" aria-hidden="true" />
     <Overlay />
     <Timeline />
-    <Loader />
   </div>;
 }
 

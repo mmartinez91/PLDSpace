@@ -44,9 +44,9 @@ instaladas, los equivalentes son `node node_modules/vite/bin/vite.js`,
 
 Los STL de `public/` son recursos locales existentes. La textura terrestre se
 sirve localmente; su procedencia está en `public/textures/README.md`. No hay
-peticiones a proveedores de mapas durante la reproducción. `Earth.jsx` en la raíz
-de componentes, `scrollStore.js`, `coordinates.js`, `App.css` y los shaders
-antiguos se conservan como recursos previos; no gobiernan la experiencia actual.
+peticiones a proveedores de mapas durante la reproducción. `App.jsx` carga
+`Scene.jsx` (three.js, R3F y drei) de forma diferida: narración y controles se
+muestran antes de descargar la escena 3D.
 
 Consultar [criterios y fuentes](../docs/flight-reconstruction.md) antes de
 modificar datos o añadir MIURA 5. La app distingue 46 km/306 s publicados del

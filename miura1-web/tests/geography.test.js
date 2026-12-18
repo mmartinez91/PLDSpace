@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { surfacePosition, destination, toLocal, EARTH_RADIUS_M, LAUNCH_SITE } from '../src/utils/geography.js';
+import { surfacePosition, destination, toLocal, trackOffset, EARTH_RADIUS_M, LAUNCH_SITE } from '../src/utils/geography.js';
 import { sampleFlight } from '../src/utils/flightModel.js';
-import { verticalExtent, cameraPose } from '../src/utils/vehiclePose.js';
+import { verticalExtent, cameraPose, noseOffset } from '../src/utils/vehiclePose.js';
+import { missionData } from '../src/data/missionData.js';
 import { createMissionStore } from '../src/utils/missionStore.js';
 
 test('geographic coordinate axes and altitude have independent geometric oracles', () => {
@@ -54,4 +55,18 @@ test('clock preserves wall time at low frame rate and views preserve mission tim
   assert.equal(store.getSnapshot().time, 10);
   assert.equal(store.getSnapshot().view, 'regional');
 });
-
+test('local scene route follows the configured bearing, matching the geographic frame', () => {
+  for (const bearing of [0, 90, 225, missionData.route.bearingDeg]) {
+    const end = destination(1000, bearing);
+    const geographic = toLocal(surfacePosition(end.lat, end.lon));
+    const local = trackOffset(1000, bearing);
+    assert.ok(Math.abs(geographic[0] - local[0]) < 0.5 && Math.abs(geographic[2] - local[2]) < 0.5, `bearing ${bearing}`);
+  }
+});
+test('vehicle leans along its route, not across it', () => {
+  const f = sampleFlight(missionData.animation.cutoff);
+  const [x, y, z] = noseOffset(f.tilt, f.yaw);
+  assert.ok(Math.abs(Math.hypot(x, y, z) - 6.25) < 1e-9);
+  const lean = Math.hypot(x, z), track = Math.hypot(f.track[0], f.track[2]);
+  assert.ok(lean > 1 && (x * f.track[0] + z * f.track[2]) / (lean * track) > 0.999999);
+});

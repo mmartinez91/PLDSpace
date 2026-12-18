@@ -2,12 +2,12 @@
 
 ## Project Structure & Module Organization
 
-The application lives in `miura1-web/`: a React application built with Vite, Three.js, React Three Fiber, Drei, GSAP, and Tailwind CSS.
+The application lives in `miura1-web/`: a React application built with Vite, Three.js, React Three Fiber, Drei, and Tailwind CSS (used only for its base reset; styles are hand-written in `src/index.css`).
 
 - `src/App.jsx` assembles the 3D canvas and interface; `src/main.jsx` is the entry point.
 - `src/components/` contains rocket, launch tower, timeline, and overlay components. `src/components/World/` contains world and launch-site elements.
 - `src/data/missionData.js` holds mission specifications, sources, and chapters; `src/utils/flightModel.js` and `missionStore.js` control deterministic flight and playback.
-- `src/shaders/` contains shader code; `src/index.css` contains global styles.
+- `src/index.css` contains global styles.
 - `public/` contains runtime STL models; `src/assets/` contains imported assets. Root-level STL files and `MIURA1_Payload_Users_Guide.pdf` are supporting resources.
 
 ## Build, Test, and Development Commands
