@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { missionStore } from '../utils/missionStore';
 import { brakeOpening } from '../utils/trajectory';
 
-// Illustrative hinged panels, in metres relative to the base of the STL.
+// Illustrative hinged panels, in metres relative to the base of the vehicle.
 export default function Airbrakes() {
   const ring = useRef();
   useFrame(() => {

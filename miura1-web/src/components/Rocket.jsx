@@ -1,45 +1,37 @@
+import { forwardRef, useEffect, useMemo } from 'react';
+import { missionData } from '../data/missionData';
+import { createFin, createHull } from '../utils/vehicleGeometry';
+import { createVehiclePaint } from '../utils/vehiclePaint';
 import Airbrakes from './Airbrakes';
-import { forwardRef, useMemo } from 'react';
-import { useLoader } from '@react-three/fiber';
-import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
-import { CanvasTexture, SRGBColorSpace } from 'three';
 import RocketFlame from './RocketFlame';
 
 const Rocket = forwardRef(function Rocket({ children, ...props }, ref) {
-  const original = useLoader(STLLoader, import.meta.env.BASE_URL + 'Miura-1_v53.stl');
-  const geometry = useMemo(() => {
-    const model = original.clone();
-    model.rotateX(-Math.PI / 2);
-    model.computeBoundingBox();
-    const box = model.boundingBox;
-    const scale = 12.5 / (box.max.y - box.min.y);
-    model.translate(-(box.max.x + box.min.x) / 2, -box.min.y, -(box.max.z + box.min.z) / 2);
-    model.scale(scale, scale, scale);
-    model.computeVertexNormals();
-    return model;
-  }, [original]);
-  const label = useMemo(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 256; canvas.height = 1024;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#e9eceb'; ctx.fillRect(0, 0, 256, 1024);
-    ctx.translate(128, 510); ctx.rotate(-Math.PI / 2);
-    ctx.fillStyle = '#111820'; ctx.font = 'bold 64px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('MIURA 1', 0, 22);
-    const texture = new CanvasTexture(canvas); texture.colorSpace = SRGBColorSpace;
-    return texture;
-  }, []);
-  return (
-    <group ref={ref} {...props}>
-      <group position={[0, -6.25, 0]}>
-      <mesh geometry={geometry}><meshStandardMaterial color="#e9eceb" metalness={0.35} roughness={0.42} /></mesh>
-      <mesh position={[0, 6.8, 0.365]}><planeGeometry args={[0.38, 3.0]} /><meshStandardMaterial map={label} roughness={0.65} /></mesh>
+  const hull = useMemo(createHull, []);
+  const fin = useMemo(createFin, []);
+  const paint = useMemo(createVehiclePaint, []);
+  useEffect(() => () => paint.dispose(), [paint]);
+  return <group ref={ref} {...props}>
+    <group position={[0, -missionData.vehicle.height / 2, 0]}>
+      <mesh geometry={hull}>
+        <meshStandardMaterial map={paint} roughness={0.43} metalness={0.09} />
+      </mesh>
+      <mesh position={[0, 0.15, 0]}>
+        <cylinderGeometry args={[0.14, 0.265, 0.3, 32]} />
+        <meshStandardMaterial color="#485260" metalness={0.6} roughness={0.45} />
+      </mesh>
+      {[0, 1, 2, 3].map(i => <group key={i} rotation={[0, i * Math.PI / 2, 0]}>
+        <mesh geometry={fin}><meshStandardMaterial color="#ecebe4" /></mesh>
+        <mesh position={[0.555, 1.355, 0]} rotation={[0, 0, 0.572]}>
+          <boxGeometry args={[0.053, 0.87, 0.054]} /><meshStandardMaterial color="#f4b51d" />
+        </mesh>
+        <mesh position={[0.79, 0.735, 0]}>
+          <boxGeometry args={[0.054, 0.51, 0.054]} /><meshStandardMaterial color="#f4b51d" />
+        </mesh>
+      </group>)}
       <Airbrakes />
       <RocketFlame />
       {children}
-      </group>
     </group>
-  );
+  </group>;
 });
 export default Rocket;
-

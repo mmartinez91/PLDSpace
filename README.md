@@ -30,9 +30,7 @@ El código original del proyecto se publica bajo la [licencia MIT](LICENSE). Los
 
 | Recurso | Procedencia y condiciones |
 | --- | --- |
-| [1:100 Miura 1](https://cults3d.com/es/modelo-3d/variado/1-100-miura-1) | Diseño de [Romax16](https://cults3d.com/es/usuarios/Romax16). La ficha indica [CC BY-NC-SA](https://cults3d.com/es/licencias#cc_by_nc_sa) y muestra el distintivo «No IA». |
-| `Miura-1_v53.stl` y `Miura-1_Tower.stl` | Modelos del vehículo y la torre que carga la web. La ficha de Romax16 enumera otros nombres de archivo y no identifica una torre. Queda por confirmar la procedencia y licencia de cada STL. |
-| `Miura-1_Full.stl` y `Clean_engine.stl` | Modelos auxiliares del repositorio, fuera de la compilación web. Autoría y licencia pendientes de verificación. |
+| Vehículo, torre y pintura | Geometrías y textura propias generadas en Three.js y Canvas. El código está bajo MIT. Los rótulos son una interpretación visual. |
 | `MIURA1_Payload_Users_Guide.pdf` | Guía técnica de PLD Space, versión 1.3. Documento de referencia externo al código. No se ha identificado una licencia de redistribución. |
 | `iberia.jpg` | NASA Earth Observatory, Blue Marble, mediante NASA GIBS. [Fuente y condiciones de uso](https://www.nasa.gov/nasa-brand-center/images-and-media/). |
 | Capas de detalle en WebP | © Instituto Geográfico Nacional de España y productores colaboradores. Recortes del servicio PNOA / Sentinel-2 convertidos a WebP. [Licencia IGN compatible con CC BY 4.0](https://www.ign.es/web/politica-datos). |
@@ -40,11 +38,17 @@ El código original del proyecto se publica bajo la [licencia MIT](LICENSE). Los
 
 Consulta los [créditos cartográficos](miura1-web/public/textures/README.md) para conocer las capas, los recortes y las transformaciones. Los nombres PLD Space y MIURA 1 se utilizan para identificar la misión.
 
+## Modelos y referencias visuales
+
+La aplicación construye el [fuselaje y las aletas](miura1-web/src/utils/vehicleGeometry.js), la [pintura envolvente](miura1-web/src/utils/vehiclePaint.js) y la [torre](miura1-web/src/components/LaunchTower.jsx) en el navegador. Las [fotografías de la rampa](https://danielmarin.naukas.com/2023/10/07/la-empresa-espanola-pld-space-hace-historia-con-el-primer-lanzamiento-del-miura-1/) sirvieron como referencia visual. Las dimensiones de detalle y la tipografía son aproximadas.
+
+Se retiraron cuatro archivos STL antiguos cuya autoría y licencia no se habían podido verificar. El diseño [1:100 Miura 1 de Romax16](https://cults3d.com/es/modelo-3d/variado/1-100-miura-1) figura en Cults3D como CC BY-NC-SA con el distintivo «No IA». No se ha establecido que sea el origen de esos archivos. La versión actual no usa ese diseño ni distribuye STL.
+
 ## GitHub Pages
 
 La web está preparada para la ruta `/PLDSpace/`. El flujo [MIURA 1](.github/workflows/ci.yml) comprueba la compilación en esa ruta. Cada publicación es manual.
 
-Antes de publicar, comprueba los permisos de distribución de los recursos. La web entrega al navegador los dos STL de `miura1-web/public/`. Un repositorio público expone también los archivos auxiliares y su historial.
+El despliegue usa solo `miura1-web/dist/`. El PDF de referencia y el historial de Git quedan fuera de la web. Los commits antiguos del repositorio siguen conteniendo los STL retirados.
 
 1. En **Settings → Pages**, selecciona **GitHub Actions** como origen.
 2. En **Actions → MIURA 1 → Run workflow**, selecciona `main` y activa **Publicar la web verificada en GitHub Pages**.

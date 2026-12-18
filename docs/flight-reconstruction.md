@@ -60,7 +60,7 @@ hipótesis de animación. No se ha ajustado una serie de telemetría.
   cúpula son visuales. Faltan empuje y masa variables, viento y
   dinámica de seis grados de libertad.
 
-La escena local usa metros: el STL mide 12,5 m y la altitud se convierte de km
+La escena local usa metros: el vehículo mide 12,5 m y la altitud se convierte de km
 a metros. El pivote es el centro geométrico, no un centro de masas medido. Una
 envolvente conservadora mantiene el vehículo sobre el mar; la altitud visual
 local representa la separación de esa envolvente. La cámara permanece sobre
@@ -85,7 +85,7 @@ El final muestra contacto con el océano y termina; no afirma recuperación exit
 Las pruebas de Node comprueban límites, monotonía, continuidad, retroceso,
 encendido/apagado, estados de reproducción y enlaces malformados.
 También se prueban conversiones geográficas, distancia sobre esfera, reproducción
-a bajo FPS, inflado reversible y vértices del STL frente al plano del mar.
+a bajo FPS, inflado reversible y vértices del fuselaje y las aletas frente al plano del mar.
 No equivalen a validar físicamente la trayectoria. La revisión visual debe
 cubrir rampa, ascenso, apogeo, descenso, final y pantalla estrecha.
 
@@ -106,7 +106,7 @@ Firma y enlace a Proyingel, declaración fan independiente y enlaces `#t=170`
 para compartir instantes. La función usa Web Share o copia al portapapeles,
 con campo de copia manual si falla. No envía publicaciones automáticamente.
 Antes de publicar: fijar dominio final, añadir imagen Open Graph y URL absoluta,
-verificar procedencia/licencia de los STL aportados, probar teléfonos reales y
+probar teléfonos reales y
 revisar los hitos intermedios contra vídeo/telemetría primaria si se obtiene.
 
 
@@ -119,7 +119,7 @@ Cádiz; la imagen solo se solicita cuando se abre una de estas vistas.
 ## Inspección del vehículo y trayectoria — 10 de septiembre de 2026
 
 Todas las cámaras muestran la ruta prescrita. En las cámaras locales se expresa
-respecto al origen móvil en metros. En España y Trayectoria se renderiza el STL
+respecto al origen móvil en metros. En España y Trayectoria se renderiza el modelo
 normalizado a 12,5 m con el mismo factor de escala que la cartografía; su actitud
 sigue siendo ilustrativa. El botón «Seguir MIURA 1 · escala real» apunta al centro
 del vehículo y traslada la cámara con él, manteniendo el zoom elegido. Incluye

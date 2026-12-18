@@ -5,8 +5,8 @@ La aplicación React y Vite se desarrolla desde `miura1-web/`. Consulta su
 
 ## Recursos
 
-- La raíz conserva los modelos auxiliares `Clean_engine.stl` y `Miura-1_Full.stl` y la guía de carga útil en PDF.
-- `miura1-web/public/` contiene las copias de referencia de la torre (`Miura-1_Tower.stl`) y del vehículo (`Miura-1_v53.stl`). La aplicación carga ambos directamente.
+- La raíz conserva la guía de carga útil en PDF. Los recursos cartográficos están en `miura1-web/public/textures/`.
+- La geometría y la pintura se generan con `vehicleGeometry.js`, `vehiclePaint.js` y `LaunchTower.jsx`.
 - [Reconstrucción del vuelo](../../docs/flight-reconstruction.md) distingue resultados publicados y parámetros ilustrativos. La [auditoría](../../docs/fidelity-audit.md) documenta las limitaciones.
 
 ## Código de miura1-web/src

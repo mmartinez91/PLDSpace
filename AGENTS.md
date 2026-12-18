@@ -8,7 +8,7 @@ The application lives in `miura1-web/`: a React application built with Vite, Thr
 - `src/components/` contains rocket, launch tower, timeline, and overlay components. `src/components/World/` contains world and launch-site elements.
 - `src/data/missionData.js` holds mission specifications, sources, and chapters; `src/utils/flightModel.js` and `missionStore.js` control deterministic flight and playback.
 - `src/index.css` contains global styles.
-- `public/` contains runtime STL models; `src/assets/` contains imported assets. Root-level STL files and `MIURA1_Payload_Users_Guide.pdf` are supporting resources.
+- `public/` contains the favicon and map textures. The rocket and tower are generated at runtime by `src/utils/vehicleGeometry.js`, `src/utils/vehiclePaint.js` and `src/components/LaunchTower.jsx`.
 
 ## Build, Test, and Development Commands
 

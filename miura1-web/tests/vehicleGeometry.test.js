@@ -1,28 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
+import { createFin, createHull } from '../src/utils/vehicleGeometry.js';
 import { sampleFlight } from '../src/utils/flightModel.js';
+import { missionData } from '../src/data/missionData.js';
 
-test('actual rocket STL fits the contact envelope after metre normalization', () => {
-  const bytes = readFileSync(new URL('../public/Miura-1_v53.stl', import.meta.url));
-  const geometry = new STLLoader().parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-  geometry.rotateX(-Math.PI / 2);
-  geometry.computeBoundingBox();
-  const box = geometry.boundingBox;
-  const scale = 12.5 / (box.max.y - box.min.y);
-  geometry.translate(-(box.max.x + box.min.x) / 2, -(box.max.y + box.min.y) / 2, -(box.max.z + box.min.z) / 2);
-  geometry.scale(scale, scale, scale);
-  geometry.computeBoundingBox();
-  assert.ok(Math.abs(geometry.boundingBox.max.y - geometry.boundingBox.min.y - 12.5) < 1e-5);
-  assert.ok(Math.max(Math.abs(geometry.boundingBox.min.x), Math.abs(geometry.boundingBox.max.x)) <= 0.82);
-  const vertices = geometry.getAttribute('position');
-  for (const time of [170, 240, 285, 286, 287, 289, 300, 305.9, 306]) {
-    const flight = sampleFlight(time);
-    for (let i = 0; i < vertices.count; i++) {
-      const y = vertices.getX(i) * Math.sin(flight.tilt) + vertices.getY(i) * Math.cos(flight.tilt) + flight.y;
-      assert.ok(y >= -1e-5, `STL vertex below sea at ${time}`);
-    }
+test('paint wraps around the hull and keeps the same axial scale along the nose', () => {
+  const hull = createHull();
+  const { position, uv } = hull.attributes;
+  const { height, diameter } = missionData.vehicle;
+  hull.computeBoundingBox();
+  assert.equal(hull.boundingBox.max.y, height);
+  assert.ok(Math.abs(hull.boundingBox.max.x * 2 - diameter) < 1e-6);
+  assert.equal(uv.getX(0), 0);
+  assert.equal(uv.getX(uv.count - 1), 1);
+  for (let i = 0; i < position.count; i++) {
+    assert.ok(Math.abs(uv.getY(i) * height - position.getY(i)) < 1e-5);
   }
-  geometry.dispose();
+  hull.dispose();
+});
+
+test('generated hull and fins stay inside the contact envelope during descent', () => {
+  for (const geometry of [createHull(), createFin()]) {
+    const vertices = geometry.attributes.position;
+    for (const time of [170, 205, 240, 285, 286, 287, 289, 300, 305.9, 306]) {
+      const flight = sampleFlight(time);
+      for (let i = 0; i < vertices.count; i++) {
+        const radius = Math.hypot(vertices.getX(i), vertices.getZ(i));
+        const axial = vertices.getY(i) - missionData.vehicle.height / 2;
+        const clearance = flight.y + axial * Math.cos(flight.tilt) - radius * Math.abs(Math.sin(flight.tilt));
+        assert.ok(clearance >= -1e-5, 'vehicle below sea at ' + time);
+      }
+    }
+    geometry.dispose();
+  }
 });

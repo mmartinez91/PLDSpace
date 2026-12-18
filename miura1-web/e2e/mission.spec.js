@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
 test('shared time, playback, pause and backward seeking', async ({ page }) => {
@@ -45,4 +46,9 @@ test('map loads on demand and returning to cinematic preserves time and canvas s
   await expect(page.locator('canvas')).toHaveAttribute('width', '390');
   await expect(page.getByRole('slider')).toHaveValue('170');
   expect(errors).toEqual([]);
+});
+
+test('the production site ships without third-party STL files', () => {
+  const files = readdirSync(new URL('../dist/', import.meta.url), { recursive: true });
+  expect(files.filter(path => /\.stl$/i.test(path))).toEqual([]);
 });
