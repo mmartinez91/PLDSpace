@@ -43,6 +43,7 @@ function Hero({ project }) {
         <p>{item.summary}</p>
         {!project && <div className="hero-actions"><a className="solid" href={'#'+item.id}>Explorar proyecto <span>↗</span></a>
           <a className="play-link" href="#t=-10"><span>▶</span> Revivir MIURA 1</a></div>}
+        {project?.id === 'miura-5' && <a className="solid" href="#vuelo-5">Simular vuelo 3D <span>▶</span></a>}
         {project?.id === 'miura-1' && <a className="solid" href="#t=-10">Revivir el vuelo <span>▶</span></a>}
         {project && <dl className="facts">{item.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
       </div>

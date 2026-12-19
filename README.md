@@ -3,6 +3,10 @@
 [Visitar la web](https://mmartinez91.github.io/PLDSpace/) · [MIURA 5](https://mmartinez91.github.io/PLDSpace/#miura-5) · [Cronología](https://mmartinez91.github.io/PLDSpace/#cronologia) · [Fuentes públicas](https://mmartinez91.github.io/PLDSpace/#fuentes)
 
 Órbita reúne las fichas de MIURA 1, MIURA 5, MIURA 9, MIURA Next, LINCE y SPARK. Explora las etapas de MIURA 5 o abre el [simulador de MIURA 1](https://mmartinez91.github.io/PLDSpace/#t=-10) para revivir el vuelo del 7 de octubre de 2023.
+El [simulador orbital de MIURA 5](https://mmartinez91.github.io/PLDSpace/#vuelo-5) permite girar el vehículo arrastrando, avanzar por maniobras y consultar el plano orbital. Sin WebGL 2 se conserva la vista orbital interactiva. Enlaces directos a la [separación](https://mmartinez91.github.io/PLDSpace/#vuelo-5?t=157) y la [inserción](https://mmartinez91.github.io/PLDSpace/#vuelo-5?t=540).
+
+La [ficha de PLD Space](https://www.pldspace.com/miura-5.html) documenta las dimensiones generales y los motores. El modelo propio, la cofia, la carga, los tiempos y la trayectoria son ilustrativos. El [perfil de vuelo](miura1-web/src/utils/orbitalFlight.js) interpola la altitud con curvas de Hermite e integra la velocidad angular. La órbita circular de 500 km es un supuesto del escenario, con velocidad radial nula y tangencial de 7,617 km/s al corte. No reproduce telemetría ni predice la misión inaugural.
+
 
 **Este proyecto es obra de un fan de PLD Space, externo a la compañía.** Lo desarrolla Manuel Martínez (Proyingel) de forma independiente, sin afiliación, patrocinio ni aprobación oficial de PLD Space.
 

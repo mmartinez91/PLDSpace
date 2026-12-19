@@ -1,0 +1,40 @@
+import { test, expect } from '@playwright/test';
+
+test('inspect the orbital flight in both directions', async ({page})=>{
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('console',message=>{if(message.type()==='error') errors.push(message.text());});
+  await page.goto('./#miura-5');
+  await page.getByText('Simular vuelo 3D').click();
+  await expect(page.locator('canvas')).toBeVisible();
+  await page.waitForFunction(()=>document.querySelector('canvas')?.width>300);
+  await page.getByText('Separación',{exact:true}).click();
+  await expect(page.locator('output')).toHaveText('T+02:37');
+  await page.getByText('Reproducir').click();
+  await expect(page.locator('output')).not.toHaveText('T+02:37');
+  await page.getByText('Pausar').click();
+  await page.getByRole('button',{name:'Inserción'}).click();
+  await expect(page.locator('aside')).toContainText('500.0 km');
+  await page.getByRole('button',{name:'Cofia'}).click();
+  await expect(page.locator('output')).toHaveText('T+03:12');
+  await page.getByRole('button',{name:'Órbita'}).click();
+  await expect(page.locator('svg')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('mobile coast link without WebGL',async ({page})=>{
+  await page.setViewportSize({width:360,height:740});
+  await page.addInitScript(()=>{
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type,...args) {
+      return type==='webgl2'?null:get.call(this,type,...args);
+    };
+  });
+  await page.goto('./#vuelo-5?t=600');
+  await expect(page.getByText(/Vista 2D/)).toBeVisible();
+  await expect(page.locator('output')).toHaveText('T+10:00');
+  await expect(page.locator('aside')).toContainText('7.617 km/s');
+  await page.getByRole('button',{name:'Despegue'}).click();
+  await expect(page.locator('output')).toHaveText('T+00:00');
+  expect(await page.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+});

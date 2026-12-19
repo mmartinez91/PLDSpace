@@ -1,0 +1,137 @@
+import { useEffect, useRef, useState } from 'react';
+import { chapters, end, period, sample } from '../utils/orbitalFlight';
+import { sources } from '../data/projects';
+import '../orbital.css';
+
+function Vehicle({ state, onFailure }) {
+  const canvas = useRef(null);
+  const scene = useRef(null);
+  const [rotation,setRotation] = useState(.24);
+  const [revision,refresh] = useState(0);
+  useEffect(() => {
+    const node = canvas.current;
+    const context = node.getContext('webgl2',{alpha:true,antialias:true}) || node.getContext('webgl2',{alpha:true});
+    if (!context) {
+      onFailure(true);
+      return;
+    }
+    let disposed = false;
+    const lost = () => onFailure(true);
+    node.addEventListener('webglcontextlost',lost);
+    const observer = new ResizeObserver(() => refresh(n=>n+1));
+    observer.observe(node);
+    import('./orbitalScene').then(({createVehicle}) => {
+      if (disposed) return;
+      scene.current = createVehicle(node,context);
+      refresh(n=>n+1);
+    }).catch(() => { if (!disposed) lost(); });
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      node.removeEventListener('webglcontextlost',lost);
+      scene.current?.dispose();
+      scene.current = null;
+    };
+  },[onFailure]);
+  useEffect(() => {
+    scene.current?.draw(state,rotation);
+  },[state,rotation,revision]);
+  return <canvas aria-label="MIURA 5 en 3D · arrastra para girar" ref={canvas}
+    onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)}
+    onPointerMove={e=>{
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) setRotation(a=>a+e.movementX*.01);
+    }}/>;
+}
+
+function point({altitude,angle}) {
+  const r = 130*(1+altitude/6371);
+  return [r*Math.sin(angle-.38),-r*Math.cos(angle-.38)];
+}
+const path = Array.from({length:181},(_,i)=>point(sample(i*4)).join(',')).join(' ');
+
+function Orbit({state}) {
+  const [x,y] = point(state);
+  return <svg viewBox="-180 -175 360 350" aria-label="Trayectoria en el plano orbital">
+    <defs><radialGradient id="ocean" cx=".35" cy=".2" r=".75">
+      <stop stopColor="#297ca7"/><stop offset="1" stopColor="#031427"/>
+    </radialGradient></defs>
+    <circle r="130" fill="url(#ocean)" stroke="#99dfff"/>
+    <circle r={130*6871/6371} fill="none" stroke="#bdd9ee" strokeDasharray="2 3"/>
+    <polyline points={path} fill="none" stroke="#ffa466" strokeWidth="2"/>
+    <circle cx={x} cy={y} r="5" fill="#fff" stroke="#ec853b" strokeWidth="2"/>
+    <g fill="#fff" textAnchor="middle" fontSize="11">
+      <text y="-30">ÓRBITA OBJETIVO</text><text fontSize="24">500 km</text>
+      <text y="23">Periodo · {(period/60).toFixed(1)} min</text>
+      <text y="48" fill="#ffa466">Arco previsto en naranja</text>
+    </g>
+  </svg>;
+}
+
+export default function OrbitalFlight() {
+  const [time,setTime] = useState(()=>sample(Number(new URLSearchParams(location.hash.split('?')[1]).get('t'))).t);
+  const [playing,setPlaying] = useState(false);
+  const [rate,setRate] = useState(5);
+  const [fallback,setFallback] = useState(false);
+  const [orbit,setOrbit] = useState(false);
+  const dialog = useRef(null);
+  const state = sample(time);
+  const done = time>=end;
+  useEffect(()=>{
+    if (!playing || done) return;
+    let previous = performance.now(), frame;
+    function tick(now) {
+      const dt = Math.max(0,Math.min(now-previous,200))*rate/1000;
+      previous = now;
+      setTime(t=>Math.min(end,t+dt));
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    return ()=>cancelAnimationFrame(frame);
+  },[playing,rate,done]);
+
+  function seek(t) {
+    setPlaying(false);
+    setTime(t);
+  }
+  const [,title,description] = chapters[state.chapter];
+  return <main className="orbital">
+    <header><a href="#miura-5">← MIURA 5</a>
+      <button onClick={()=>{setPlaying(false);dialog.current.showModal();}}>Fuentes y método ↗</button>
+    </header>
+    <section>
+      <div className="sky-five" style={{opacity:Math.min(1,state.altitude/80)}}/>
+      <div className="vehicle-five">
+        {orbit || fallback ? <Orbit state={state}/> : <Vehicle state={state} onFailure={setFallback}/>}
+      </div>
+      <article><small>SIMULACIÓN FAN · TIEMPOS ESTIMADOS</small>
+        <h2>{time>=150 && time<153?'Corte de motores':title}</h2>
+        <p>{time>=150 && time<153?'Finaliza el impulso de los cinco TEPREL-C.':description}</p>
+      </article>
+      <aside><small>ALTITUD</small>{state.altitude.toFixed(1)} km
+        <small>VELOCIDAD</small>{state.speed.toFixed(3)} km/s</aside>
+      <div className="five-view">{fallback ? <span>Vista 2D · WebGL no disponible</span> :
+        <><button aria-pressed={!orbit} onClick={()=>setOrbit(false)}>Vehículo 3D</button>
+        <button aria-pressed={orbit} onClick={()=>setOrbit(true)}>Órbita</button></>}</div>
+    </section>
+    <footer>
+      <div><button onClick={()=>{if(done) setTime(0);setPlaying(done || !playing);}}>
+        {done?'↻ Repetir':playing?'Ⅱ Pausar':'▶ Reproducir'}</button>
+        <select aria-label="Ritmo" value={rate} onChange={e=>setRate(Number(e.target.value))}>
+          {[.25,1,2,5,10,20].map(v=><option key={v} value={v}>{v}×</option>)}
+        </select>
+        <output>T+{String(Math.floor(time/60)).padStart(2,'0')}:{String(Math.floor(time%60)).padStart(2,'0')}</output>
+      </div>
+      <input type="range" min="0" max={end} step=".1" value={time} aria-label="Tiempo de vuelo" onChange={e=>seek(Number(e.target.value))}/>
+      <nav>{chapters.map(([t,label],i)=><button key={t} aria-current={state.chapter===i?'step':undefined}
+        onClick={()=>seek(t+([1,3,5].includes(i)?4:0))}>{label}</button>)}</nav>
+    </footer>
+    <dialog ref={dialog} className="sources-dialog">
+      <button className="dialog-close" aria-label="Cerrar" onClick={()=>dialog.current.close()}>×</button>
+      <h2>Un vuelo posible</h2>
+      <p>PLD Space publica la altura de 35,7 m, el diámetro de 2 m, los cinco TEPREL-C y el motor de vacío. El modelo 3D es propio y esquemático.</p>
+      <p>Escenario ilustrativo desde Kourou sin etapa adicional. Los tiempos, la trayectoria interpolada, la separación, la cofia y el satélite son supuestos de esta simulación. No hay telemetría real.</p>
+      <p>La inserción a 500 km se define con velocidad radial nula y velocidad circular √(μ/r), con μ = 398600,44 km³/s² y radio terrestre de 6371 km. La vista orbital muestra el plano de vuelo, sin rotación terrestre ni perturbaciones.</p>
+      <ul>{['five','tests'].map(id=><li key={id}><a target="_blank" rel="noreferrer" href={sources[id].url}>PLD Space · {sources[id].title}</a></li>)}</ul>
+    </dialog>
+  </main>;
+}
