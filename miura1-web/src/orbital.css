@@ -2,11 +2,11 @@
 .orbital header,.orbital footer{padding:16px 4vw}
 .orbital header,.orbital nav,.orbital footer div{display:flex;align-items:center;justify-content:space-between}
 .orbital header a,.orbital output,.orbital [aria-current],.orbital [aria-pressed=true],.orbital footer div button{color:var(--accent)}
-.orbital section{position:relative;overflow:hidden;background:linear-gradient(#07182c,#225783 68%,#91b3c9)}
+.orbital section{position:relative;overflow:hidden;background:linear-gradient(#0b2949,#548cba 24%,#9ec8df 36%,#9ec8df 80%,#6694b5)}
 .sky-five,.vehicle-five{position:absolute;inset:0}
-.sky-five{background:linear-gradient(90deg,#030b18ba,transparent 58%,#030b1866),url('/orbita.webp') center/cover}
+.sky-five{inset:-18% -16% 0 -3%;background:#030b18 url('/orbita.webp') 75% center/cover;will-change:transform}
 .vehicle-five canvas,.vehicle-five svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-.vehicle-five svg{background:#030b18cc}
+.vehicle-five svg:not(.profile-five){background:#030b18cc}
 .orbital article,.orbital aside{position:absolute;top:7%;left:4%;width:23%;pointer-events:none;text-shadow:0 2px 6px #000}
 .orbital aside{left:auto;right:4%;text-align:right;font:clamp(16px,2vw,30px) monospace}
 .orbital small{display:block;color:#ffb57d;font:10px monospace;letter-spacing:1.3px;margin:12px 0 6px}
@@ -28,3 +28,8 @@
  .orbital nav{display:grid;grid-template-columns:repeat(3,1fr);font-size:11px}
  .orbital header,.orbital footer{padding:8px 3vw}
 }
+@media(min-width:801px){
+ .five-view{left:4%;bottom:5%;transform:none}
+}
+.orbital section::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,#0213258a,transparent 34%,transparent 73%,#02132550)}
+.orbital article,.orbital aside,.five-view{z-index:1}

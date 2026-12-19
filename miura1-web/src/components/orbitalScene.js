@@ -1,25 +1,39 @@
 import {
-  Color, Scene, Group, Mesh, BoxGeometry, CylinderGeometry, MeshStandardMaterial,
+  Fog, PointLight, Color, Scene, Group, Mesh, BoxGeometry, CylinderGeometry, MeshStandardMaterial,
   ShaderMaterial, AmbientLight, DirectionalLight, PerspectiveCamera,
   WebGLRenderer, CanvasTexture, SRGBColorSpace, DoubleSide,
 } from 'three';
 import { ramp } from '../utils/orbitalFlight';
 
-function livery() {
+import { kourou } from './kourou';
+import { framing } from '../utils/orbitalCamera';
+
+function livery(name) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 2048;
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#edf1f4';
   ctx.fillRect(0,0,512,2048);
+  for (let y=80;y<2048;y+=190) {
+    ctx.fillStyle = '#b6c1ca';
+    ctx.fillRect(0,y,512,3);
+    for (let x=0;x<512;x+=12) ctx.fillRect(x,y+5,3,3);
+  }
+  ctx.fillStyle = '#192c42';
+  ctx.fillRect(0,1770,512,95);
+  for (let x=0;x<512;x+=64) ctx.fillRect(x,1706,32,64);
   ctx.translate(256,1024);
   ctx.rotate(-Math.PI/2);
-  ctx.fillStyle = '#162537';
-  ctx.font = 'bold 100px Arial';
+  ctx.font = 'bold 117px Arial';
   ctx.textAlign = 'center';
-  ctx.fillText('MIURA 5',0,35);
+  ctx.fillText(name,0,40);
   ctx.fillStyle = '#ed6228';
-  ctx.fillRect(270,-38,220,16);
+  ctx.fillRect(305,-42,190,20);
+  ctx.fillStyle = '#c02e28';
+  ctx.fillRect(-570,-48,143,96);
+  ctx.fillStyle = '#ffcb39';
+  ctx.fillRect(-570,-24,143,48);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   return texture;
@@ -29,6 +43,7 @@ export function createVehicle(canvas, context) {
   const renderer = new WebGLRenderer({ canvas, context, alpha:true });
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   const scene = new Scene();
+  scene.fog = new Fog(0x9ec8df,100,230);
   const camera = new PerspectiveCamera(32,1,.1,500);
   const sun = new DirectionalLight(0xfff1dc,3.8);
   sun.position.set(-5,7,5);
@@ -57,7 +72,7 @@ export function createVehicle(canvas, context) {
   const vehicle = group(scene);
   // Origin at the interstage joint. The vacuum bell nests inside the skirt.
   const first = group(vehicle,0,-11);
-  const paint = livery();
+  const paint = livery('MIURA 5');
   const hull = tube(first,-.6,18.8,1,white);
   hull.material.map = paint;
   hull.rotation.y = Math.PI;
@@ -66,9 +81,16 @@ export function createVehicle(canvas, context) {
   for (const y of [-9.9,-8,-2,5,8.7,10.8]) tube(first,y,.08,1.016,y===8.7?amber:steel);
   for (const x of [-1,1]) part(first,new BoxGeometry(.1,17,.14),white,0,x);
   const jets = [];
+  const glow = new PointLight(0xff9b54,0,8);
+  vehicle.add(glow);
   function engine(parent,x,y,z,r,upper) {
     const base = group(parent,x,y,z);
-    tube(base,.78*r,1.56*r,r,steel,r*.4);
+    for (let i=0;i<8;i++) {
+      const bell = u => r*(1-.64*u*u);
+      tube(base,(i+.5)*.195*r,.195*r,bell(i/8),i%2?steel:0x506075,bell((i+1)/8));
+    }
+    tube(base,.025*r,.035*r,.94*r,0x10121a);
+    tube(base,1.5*r,.14*r,.49*r,0xb07648);
     tube(base,0,.1*r,r*1.03,dark);
     const jet = group(base);
     for (const [size,color,opacity] of [[1,0x538eff,.18],[.73,0xff963b,.55],[.46,0xfff8d8,.95]]) {
@@ -88,7 +110,7 @@ export function createVehicle(canvas, context) {
             uniform vec3 tint;
             uniform float strength;
             void main(){
-              gl_FragColor = vec4(tint, strength * smoothstep(0., .86, heat));
+              gl_FragColor = vec4(tint, strength * smoothstep(0., .94, heat) * (.84 + .16*cos(42.*heat)));
               #include <colorspace_fragment>
             }`,
         }));
@@ -103,7 +125,10 @@ export function createVehicle(canvas, context) {
     engine(first,0,-11,.65*sign,.31,false);
   }
   engine(vehicle,0,-1.05,0,.675,true);
-  tube(vehicle,4.1,8.2,1,white);
+  const upperPaint = livery('PLD SPACE');
+  const upperBody = tube(vehicle,4.1,8.2,1,white);
+  upperBody.material.map = upperPaint;
+  upperBody.rotation.y = Math.PI;
   for (const y of [.15,.42,5.9,7.8,8.1]) tube(vehicle,y,.13,1.012,y===7.8?amber:dark);
   tube(vehicle,8.55,.7,.87,steel,.48);
   const satellite = group(vehicle,0,9.8);
@@ -123,12 +148,7 @@ export function createVehicle(canvas, context) {
     }
     halves.push(shell);
   }
-  const pad = group(scene,0,-22.3);
-  part(pad,new BoxGeometry(17,1,12),steel,-.5);
-  for (const x of [-5,-3]) part(pad,new BoxGeometry(.3,29,.5),steel,14,x);
-  for (let i=0;i<14;i++) {
-    part(pad,new BoxGeometry(2.85,.16,.3),white,i*2+1,-4).rotation.z = i%2?.78:-.78;
-  }
+  const pad = kourou(scene);
 
   return {
     draw({t,altitude,tilt,gap,shell,release,booster,vacuum},azimuth) {
@@ -139,15 +159,16 @@ export function createVehicle(canvas, context) {
         camera.userData = {width:w, height:h};
       }
       camera.aspect = w/h;
-      const zoom = ramp((t-161)/22);
-      const close = ramp((t-575)/27);
-      const distance = (91-47*zoom-22*close)/Math.min(1,camera.aspect);
-      camera.position.set(distance*Math.sin(azimuth),-distance*.16,distance*Math.cos(azimuth));
+      const { distance, focus } = framing({ t,gap,release,tilt },camera.aspect);
+      const elevation = .2-.33*ramp(t/35);
+      camera.position.set(distance*Math.sin(azimuth),distance*elevation,distance*Math.cos(azimuth));
       camera.lookAt(0,0,0);
       camera.updateProjectionMatrix();
-      pad.position.y = -22.3-altitude*1000+4;
+      pad.update(t,altitude);
+      scene.fog.near = distance+12;
+      scene.fog.far = distance+148;
       vehicle.rotation.z = -tilt;
-      const offset = 4-9*zoom-4.8*close-release;
+      const offset = -focus;
       vehicle.position.set(offset*Math.sin(tilt),offset*Math.cos(tilt),0);
       first.position.y = -11-gap;
       first.rotation.z = .012*gap;
@@ -160,9 +181,13 @@ export function createVehicle(canvas, context) {
         wings[i].scale.x = ramp((t-580)/16);
       });
       satellite.position.y = 9.8+release;
+      const power = booster ? ramp(t/.65)*(1-ramp((t-149)/1)) :
+        vacuum ? ramp((t-158)/1.5)*(1-ramp(t-539)) : 0;
+      glow.position.y = booster ? -22.6 : -1.8;
+      glow.intensity = power*9;
       jets.forEach(({jet,upper},i) => {
         jet.visible = upper?vacuum:booster && t>0;
-        jet.scale.y = (.92+.08*Math.sin(9*t+i))*(upper?ramp((t-158)/2):Math.min(1,altitude*1000/13));
+        jet.scale.y = power*(.97+.03*Math.sin(3*t+i))*(upper?1:Math.min(1,(4+altitude*1000)/13));
       });
       renderer.render(scene,camera);
     },
@@ -171,6 +196,8 @@ export function createVehicle(canvas, context) {
         node.geometry?.dispose();
         node.material?.dispose();
       });
+      pad.map.dispose();
+      upperPaint.dispose();
       paint.dispose();
       renderer.dispose();
     },

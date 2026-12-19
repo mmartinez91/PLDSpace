@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { chapters, end, period, sample } from '../utils/orbitalFlight';
+import { chapters, end, period, ramp, sample } from '../utils/orbitalFlight';
 import { sources } from '../data/projects';
+import OrbitalProfile from './OrbitalProfile';
 import '../orbital.css';
 
 function Vehicle({ state, onFailure }) {
@@ -70,7 +71,7 @@ function Orbit({state}) {
 export default function OrbitalFlight() {
   const [time,setTime] = useState(()=>sample(Number(new URLSearchParams(location.hash.split('?')[1]).get('t'))).t);
   const [playing,setPlaying] = useState(false);
-  const [rate,setRate] = useState(5);
+  const [rate,setRate] = useState(2);
   const [fallback,setFallback] = useState(false);
   const [orbit,setOrbit] = useState(false);
   const dialog = useRef(null);
@@ -80,7 +81,7 @@ export default function OrbitalFlight() {
     if (!playing || done) return;
     let previous = performance.now(), frame;
     function tick(now) {
-      const dt = Math.max(0,Math.min(now-previous,200))*rate/1000;
+      const dt = Math.max(0,Math.min(now-previous,66))*rate/1000;
       previous = now;
       setTime(t=>Math.min(end,t+dt));
       frame = requestAnimationFrame(tick);
@@ -99,9 +100,10 @@ export default function OrbitalFlight() {
       <button onClick={()=>{setPlaying(false);dialog.current.showModal();}}>Fuentes y método ↗</button>
     </header>
     <section>
-      <div className="sky-five" style={{opacity:Math.min(1,state.altitude/80)}}/>
+      <div className="sky-five" style={{opacity:ramp(state.altitude/40),
+        transform:'translate3d('+(-state.angle*12)+'%, '+(8-8*ramp(state.altitude/500))+'%, 0)'}}/>
       <div className="vehicle-five">
-        {orbit || fallback ? <Orbit state={state}/> : <Vehicle state={state} onFailure={setFallback}/>}
+        {orbit ? <Orbit state={state}/> : fallback ? <OrbitalProfile state={state}/> : <Vehicle state={state} onFailure={setFallback}/>}
       </div>
       <article><small>SIMULACIÓN FAN · TIEMPOS ESTIMADOS</small>
         <h2>{time>=150 && time<153?'Corte de motores':title}</h2>
@@ -109,9 +111,10 @@ export default function OrbitalFlight() {
       </article>
       <aside><small>ALTITUD</small>{state.altitude.toFixed(1)} km
         <small>VELOCIDAD</small>{state.speed.toFixed(3)} km/s</aside>
-      <div className="five-view">{fallback ? <span>Vista 2D · WebGL no disponible</span> :
-        <><button aria-pressed={!orbit} onClick={()=>setOrbit(false)}>Vehículo 3D</button>
-        <button aria-pressed={orbit} onClick={()=>setOrbit(true)}>Órbita</button></>}</div>
+      <div className="five-view">
+        <button aria-pressed={!orbit} onClick={()=>setOrbit(false)}>{fallback?'Vista 2D · Sin WebGL':'Vehículo 3D'}</button>
+        <button aria-pressed={orbit} onClick={()=>setOrbit(true)}>Órbita</button>
+      </div>
     </section>
     <footer>
       <div><button onClick={()=>{if(done) setTime(0);setPlaying(done || !playing);}}>
@@ -128,7 +131,7 @@ export default function OrbitalFlight() {
     <dialog ref={dialog} className="sources-dialog">
       <button className="dialog-close" aria-label="Cerrar" onClick={()=>dialog.current.close()}>×</button>
       <h2>Un vuelo posible</h2>
-      <p>PLD Space publica la altura de 35,7 m, el diámetro de 2 m, los cinco TEPREL-C y el motor de vacío. El modelo 3D es propio y esquemático.</p>
+      <p>PLD Space publica la altura de 35,7 m, el diámetro de 2 m, los cinco TEPREL-C y el motor de vacío. El modelo 3D es propio. La torre, los depósitos y la vegetación son una interpretación del <a href="https://www.pldspace.com/en/news/pld-space-the-first-private-european-company-to-sign-the-development-contract-of-its-launch-complex-at-elm-diamant-in-csg.html" target="_blank" rel="noreferrer">complejo ELM-Diamant en Kourou</a>.</p>
       <p>Escenario ilustrativo desde Kourou sin etapa adicional. Los tiempos, la trayectoria interpolada, la separación, la cofia y el satélite son supuestos de esta simulación. No hay telemetría real.</p>
       <p>La inserción a 500 km se define con velocidad radial nula y velocidad circular √(μ/r), con μ = 398600,44 km³/s² y radio terrestre de 6371 km. La vista orbital muestra el plano de vuelo, sin rotación terrestre ni perturbaciones.</p>
       <ul>{['five','tests'].map(id=><li key={id}><a target="_blank" rel="noreferrer" href={sources[id].url}>PLD Space · {sources[id].title}</a></li>)}</ul>

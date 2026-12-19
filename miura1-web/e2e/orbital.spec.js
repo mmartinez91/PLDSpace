@@ -32,6 +32,10 @@ test('mobile coast link without WebGL',async ({page})=>{
   });
   await page.goto('./#vuelo-5?t=600');
   await expect(page.getByText(/Vista 2D/)).toBeVisible();
+  await expect(page.getByLabel('Perfil de MIURA 5')).toBeVisible();
+  await page.getByRole('button',{name:'Órbita'}).click();
+  await expect(page.getByLabel('Trayectoria en el plano orbital')).toBeVisible();
+  await page.getByRole('button',{name:/Vista 2D/}).click();
   await expect(page.locator('output')).toHaveText('T+10:00');
   await expect(page.locator('aside')).toContainText('7.617 km/s');
   await page.getByRole('button',{name:'Despegue'}).click();
