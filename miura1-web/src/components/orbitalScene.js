@@ -5,6 +5,7 @@ import {
 } from 'three';
 import { ramp } from '../utils/orbitalFlight';
 
+import { orbitalEarth } from './orbitalEarth';
 import { kourou } from './kourou';
 import { framing } from '../utils/orbitalCamera';
 
@@ -41,7 +42,7 @@ function livery(name) {
 
 export function createVehicle(canvas, context) {
   const renderer = new WebGLRenderer({ canvas, context, alpha:true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   const scene = new Scene();
   scene.fog = new Fog(0x9ec8df,100,230);
   const camera = new PerspectiveCamera(32,1,.1,500);
@@ -149,9 +150,10 @@ export function createVehicle(canvas, context) {
     halves.push(shell);
   }
   const pad = kourou(scene);
+  const earth = orbitalEarth(scene);
 
   return {
-    draw({t,altitude,tilt,gap,shell,release,booster,vacuum},azimuth) {
+    draw({t,altitude,angle,tilt,gap,shell,release,booster,vacuum},azimuth) {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return;
       if (camera.userData.width !== w || camera.userData.height !== h) {
@@ -160,7 +162,9 @@ export function createVehicle(canvas, context) {
       }
       camera.aspect = w/h;
       const { distance, focus } = framing({ t,gap,release,tilt },camera.aspect);
-      const elevation = .2-.33*ramp(t/35);
+      earth.update(t,altitude,angle);
+      const pitch = Math.acos(6371/(6371+altitude))-.068;
+      const elevation = Math.tan(.16+(pitch-.16)*ramp(t/28));
       camera.position.set(distance*Math.sin(azimuth),distance*elevation,distance*Math.cos(azimuth));
       camera.lookAt(0,0,0);
       camera.updateProjectionMatrix();
@@ -196,7 +200,8 @@ export function createVehicle(canvas, context) {
         node.geometry?.dispose();
         node.material?.dispose();
       });
-      pad.map.dispose();
+      earth.dispose();
+      pad.dispose();
       upperPaint.dispose();
       paint.dispose();
       renderer.dispose();

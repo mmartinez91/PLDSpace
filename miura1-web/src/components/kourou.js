@@ -1,7 +1,8 @@
 import {
   BoxGeometry, CanvasTexture, CylinderGeometry, Group, Mesh, MeshStandardMaterial,
-  Sprite, SpriteMaterial, IcosahedronGeometry, InstancedMesh, Matrix4, Color,
+  Sprite, SpriteMaterial,
 } from 'three';
+import { guianaTerrain } from './guianaTerrain';
 import { ramp } from '../utils/orbitalFlight';
 
 // Artistic reconstruction of the ELM-Diamant setting, not a site plan.
@@ -19,19 +20,12 @@ export function kourou(scene) {
     node.rotation.z = angle;
     pad.add(node);
   }
-  box(0,-6,0,660,1,440,0x457053);
+  const terrain = guianaTerrain(pad);
   box(0,-5.45,0,84,.2,48,concrete);
   box(0,-5.45,42,12,.24,100,steel);
-  const trees = new InstancedMesh(new IcosahedronGeometry(1,1),new MeshStandardMaterial(),2400);
-  const matrix = new Matrix4();
-  for (let i=0;i<2400;i++) {
-    const size = 2+Math.sin(i*9);
-    matrix.makeScale(size*1.8,size*1.65,size*1.8);
-    matrix.setPosition((i*37%311)-155,-4,-27-i*53%92);
-    trees.setMatrixAt(i,matrix);
-    trees.setColorAt(i,new Color().setHSL(.37,.45,.11+.045*Math.sin(i)));
-  }
-  pad.add(trees);
+  for (let i=0;i<12;i++) box(0,-5.30,27+i*5,.15,.02,2,concrete);
+  for (const z of [-20,20]) box(0,-5.31,z,78,.02,.22,0xf3cb64);
+  for (const x of [-39,39]) box(x,-5.31,0,.22,.02,40,0xf3cb64);
   for (const sign of [-1,1]) {
     box(sign*4,-2.8,0,5,5,10,concrete);
     box(sign*2.7,-.23,0,3.8,.46,7,steel);
@@ -73,7 +67,7 @@ export function kourou(scene) {
     return puff;
   });
   return {
-    map,
+    dispose() { map.dispose(); terrain.dispose(); },
     update(t,altitude) {
       pad.position.y = -17.85-altitude*1000;
       pad.visible = altitude<.22;

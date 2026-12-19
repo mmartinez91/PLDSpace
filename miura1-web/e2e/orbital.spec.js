@@ -42,3 +42,20 @@ test('mobile coast link without WebGL',async ({page})=>{
   await expect(page.locator('output')).toHaveText('T+00:00');
   expect(await page.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
 });
+
+test('dragging the orbital camera changes the Earth behind the vehicle', async ({page})=>{
+  const errors = [];
+  page.on('console',message=>{if(message.type()==='error') errors.push(message.text());});
+  await page.setViewportSize({width:960,height:680});
+  await page.goto('./#vuelo-5?t=540');
+  await page.waitForFunction(()=>document.querySelector('canvas')?.width>300);
+  const clip = {x:100,y:415,width:135,height:60};
+  const before = await page.screenshot({clip});
+  await page.mouse.move(260,300);
+  await page.mouse.down();
+  await page.mouse.move(710,300);
+  await page.mouse.up();
+  await expect.poll(async()=>before.equals(await page.screenshot({clip}))).toBe(false);
+  await expect(page.locator('output')).toHaveText('T+09:00');
+  expect(errors).toEqual([]);
+});

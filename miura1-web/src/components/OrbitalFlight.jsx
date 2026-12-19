@@ -7,6 +7,7 @@ import '../orbital.css';
 function Vehicle({ state, onFailure }) {
   const canvas = useRef(null);
   const scene = useRef(null);
+  const lastX = useRef(0);
   const [rotation,setRotation] = useState(.24);
   const [revision,refresh] = useState(0);
   useEffect(() => {
@@ -38,9 +39,15 @@ function Vehicle({ state, onFailure }) {
     scene.current?.draw(state,rotation);
   },[state,rotation,revision]);
   return <canvas aria-label="MIURA 5 en 3D · arrastra para girar" ref={canvas}
-    onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)}
+    onPointerDown={e=>{
+      lastX.current = e.clientX;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }}
     onPointerMove={e=>{
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) setRotation(a=>a+e.movementX*.01);
+      if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+      const delta = (e.clientX-lastX.current)*Math.PI*2/Math.min(900,e.currentTarget.clientWidth);
+      lastX.current = e.clientX;
+      setRotation(a=>a+delta);
     }}/>;
 }
 
@@ -100,8 +107,8 @@ export default function OrbitalFlight() {
       <button onClick={()=>{setPlaying(false);dialog.current.showModal();}}>Fuentes y método ↗</button>
     </header>
     <section>
-      <div className="sky-five" style={{opacity:ramp(state.altitude/40),
-        transform:'translate3d('+(-state.angle*12)+'%, '+(8-8*ramp(state.altitude/500))+'%, 0)'}}/>
+      {fallback && <div className="sky-five" style={{opacity:ramp(state.altitude/40),
+        transform:'translate3d('+(-state.angle*12)+'%, '+(8-8*ramp(state.altitude/500))+'%, 0)'}}/>}
       <div className="vehicle-five">
         {orbit ? <Orbit state={state}/> : fallback ? <OrbitalProfile state={state}/> : <Vehicle state={state} onFailure={setFallback}/>}
       </div>
@@ -132,6 +139,7 @@ export default function OrbitalFlight() {
       <button className="dialog-close" aria-label="Cerrar" onClick={()=>dialog.current.close()}>×</button>
       <h2>Un vuelo posible</h2>
       <p>PLD Space publica la altura de 35,7 m, el diámetro de 2 m, los cinco TEPREL-C y el motor de vacío. El modelo 3D es propio. La torre, los depósitos y la vegetación son una interpretación del <a href="https://www.pldspace.com/en/news/pld-space-the-first-private-european-company-to-sign-the-development-contract-of-its-launch-complex-at-elm-diamant-in-csg.html" target="_blank" rel="noreferrer">complejo ELM-Diamant en Kourou</a>.</p>
+      <p>Arrastra en horizontal para girar la cámara alrededor del vehículo. La Tierra se representa mediante una esfera con océano y nubes volumétricas generados por ordenador. La costa y la vegetación son ilustrativas y no reproducen cartografía real.</p>
       <p>Escenario ilustrativo desde Kourou sin etapa adicional. Los tiempos, la trayectoria interpolada, la separación, la cofia y el satélite son supuestos de esta simulación. No hay telemetría real.</p>
       <p>La inserción a 500 km se define con velocidad radial nula y velocidad circular √(μ/r), con μ = 398600,44 km³/s² y radio terrestre de 6371 km. La vista orbital muestra el plano de vuelo, sin rotación terrestre ni perturbaciones.</p>
       <ul>{['five','tests'].map(id=><li key={id}><a target="_blank" rel="noreferrer" href={sources[id].url}>PLD Space · {sources[id].title}</a></li>)}</ul>
