@@ -5,6 +5,7 @@ import {
 } from 'three';
 import { ramp } from '../utils/orbitalFlight';
 
+import { satelliteMaps } from './satelliteMaps';
 import { orbitalEarth } from './orbitalEarth';
 import { kourou } from './kourou';
 import { framing } from '../utils/orbitalCamera';
@@ -40,7 +41,12 @@ function livery(name) {
   return texture;
 }
 
-export function createVehicle(canvas, context) {
+export async function createVehicle(canvas, context, cancelled) {
+  const maps = await satelliteMaps();
+  if (cancelled()) {
+    maps.dispose();
+    return null;
+  }
   const renderer = new WebGLRenderer({ canvas, context, alpha:true });
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   const scene = new Scene();
@@ -149,11 +155,11 @@ export function createVehicle(canvas, context) {
     }
     halves.push(shell);
   }
-  const pad = kourou(scene);
-  const earth = orbitalEarth(scene);
+  const pad = kourou(scene,maps.ground);
+  const earth = orbitalEarth(scene,maps);
 
   return {
-    draw({t,altitude,angle,tilt,gap,shell,release,booster,vacuum},azimuth) {
+    draw({t,altitude,angle,tilt,gap,shell,release,booster,vacuum},azimuth,overhead) {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return;
       if (camera.userData.width !== w || camera.userData.height !== h) {
@@ -162,13 +168,19 @@ export function createVehicle(canvas, context) {
       }
       camera.aspect = w/h;
       const { distance, focus } = framing({ t,gap,release,tilt },camera.aspect);
-      earth.update(t,altitude,angle);
+      earth.update(t,altitude,angle,overhead);
       const pitch = Math.acos(6371/(6371+altitude))-.068;
       const elevation = Math.tan(.16+(pitch-.16)*ramp(t/28));
       camera.position.set(distance*Math.sin(azimuth),distance*elevation,distance*Math.cos(azimuth));
+      camera.up.set(0,1,0);
+      if (overhead) {
+        camera.position.set(0,distance,0);
+        camera.up.set(-Math.sin(azimuth),0,-Math.cos(azimuth));
+      }
+      vehicle.visible = !overhead;
       camera.lookAt(0,0,0);
       camera.updateProjectionMatrix();
-      pad.update(t,altitude);
+      pad.update(t,altitude,overhead);
       scene.fog.near = distance+12;
       scene.fog.far = distance+148;
       vehicle.rotation.z = -tilt;
@@ -200,6 +212,7 @@ export function createVehicle(canvas, context) {
         node.geometry?.dispose();
         node.material?.dispose();
       });
+      maps.dispose();
       earth.dispose();
       pad.dispose();
       upperPaint.dispose();

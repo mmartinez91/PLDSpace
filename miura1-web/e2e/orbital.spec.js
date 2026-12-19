@@ -59,3 +59,19 @@ test('dragging the orbital camera changes the Earth behind the vehicle', async (
   await expect(page.locator('output')).toHaveText('T+09:00');
   expect(errors).toEqual([]);
 });
+
+test('satellite imagery loads from Pages and keeps the selected time',async ({page})=>{
+  const assets = new Set();
+  page.on('response',response=>{
+    if(response.ok() && response.url().includes('/textures/miura5/')) assets.add(response.url());
+  });
+  await page.goto('./#vuelo-5?t=540');
+  await page.getByRole('button',{name:'Satélite'}).click();
+  await page.waitForFunction(()=>document.querySelector('canvas')?.width>300);
+  expect(assets.size).toBe(15);
+  await expect(page.getByLabel('Posición simulada en superficie')).toBeVisible();
+  await expect(page.locator('output')).toHaveText('T+09:00');
+  await page.getByText('Fuentes y método',{exact:false}).click();
+  await expect(page.getByRole('link',{name:'NASA Earth Observatory'})).toBeVisible();
+  await expect(page.getByText('CC BY 4.0')).toBeVisible();
+});

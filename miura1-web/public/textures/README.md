@@ -46,3 +46,35 @@ latitude. This is export sampling, not a claim of positional accuracy or a
 verified acquisition date. It loads within about 765 m of the launch reference.
 All four IGN WebP layers total 4561244 bytes (about 4.6 MB); no world imagery is
 requested from IGN. NASA remains the fallback outside the IGN coverage.
+
+## MIURA 5 · Imágenes satelitales
+
+**Tierra** — NASA Earth Observatory, Reto Stöckli, NASA Goddard Space Flight Center.
+[Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/),
+[mapa base de julio de 2004](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/).
+El [JPEG original](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/july/world.200407.3x5400x2700.jpg)
+se distribuye como `miura5/world-200407.jpg` en proyección equirectangular de 5400 × 2700.
+Uso divulgativo con reconocimiento de autoría según las
+[directrices de la NASA](https://www.nasa.gov/nasa-brand-center/images-and-media/).
+La NASA no patrocina este sitio.
+
+**Kourou** — [EOxCloudless](https://cloudless.eox.at/) by EOX IT Services GmbH
+(Contains modified Copernicus Sentinel data 2016).
+La capa de 2016 se publica bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+según el [catálogo WMTS de EOX](https://tiles.maps.eox.at/wmts/1.0.0/WMTSCapabilities.xml),
+identificador `s2cloudless_3857`. Los JPEG conservan su licencia de origen.
+Las teselas `miura5/sat-{z}-{fila}-{columna}.jpg` proceden de
+`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{fila}/{columna}.jpg`.
+
+| Nivel | Filas | Columnas |
+|---|---|---|
+| 10 | 496–497 | 361–362 |
+| 12 | 1987–1988 | 1447–1448 |
+| 14 | 7952–7954 | 5790–5791 |
+
+El navegador une las teselas, transforma las coordenadas geográficas a Web Mercator
+y mezcla las escalas e iluminación sobre una esfera. En el suelo se recorta una
+zona de 512 m centrada en la [referencia publicada para ELM-Diamant](https://politique.pappers.fr/commune/document/9bcd1d8ac249574120c10400795dd306).
+La capa de 2016 precede a la plataforma de MIURA 5. Las construcciones, árboles,
+relieve, nubes y posición de vuelo son ilustrativos. La licencia MIT del código
+no se extiende a estas imágenes.

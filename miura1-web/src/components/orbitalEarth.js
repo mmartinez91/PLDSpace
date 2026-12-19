@@ -1,9 +1,10 @@
+import { latitude, longitude, closeTile, districtTile, regionalTile } from '../utils/guianaMap';
 import {
   Data3DTexture, LinearFilter, Mesh, PlaneGeometry, RedFormat, RepeatWrapping, ShaderMaterial,
 } from 'three';
 
 // Analytic spheres in kilometres avoid losing depth precision on the metre-scale vehicle.
-export function orbitalEarth(scene) {
+export function orbitalEarth(scene,maps) {
   const values = new Uint8Array(64**3);
   let seed = 193;
   for (let i=0;i<values.length;i++) {
@@ -17,6 +18,9 @@ export function orbitalEarth(scene) {
   noise.needsUpdate = true;
 
   const uniforms = {
+    worldMap:{value:maps.world},regionMap:{value:maps.region},siteMap:{value:maps.local},
+    origin:{value:[longitude*Math.PI/180,latitude*Math.PI/180]},
+    regionTile:{value:regionalTile},siteTile:{value:closeTile},districtTile:{value:districtTile},districtMap:{value:maps.district},overhead:{value:false},
     volume:{value:noise}, altitude:{value:0}, travel:{value:0}, clock:{value:0},
   };
   const backdrop = new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({
@@ -31,6 +35,30 @@ export function orbitalEarth(scene) {
     fragmentShader:`
       precision highp sampler3D;
       uniform sampler3D volume;
+      uniform sampler2D worldMap, regionMap, districtMap, siteMap;
+      uniform vec2 origin, regionTile, districtTile, siteTile;
+      uniform bool overhead;
+
+      float weight(vec2 uv) {
+        vec2 edge=min(uv,1.-uv);
+        return smoothstep(.0,.075,min(edge.x,edge.y));
+      }
+      vec3 satellite(vec3 point){
+        // Rotate east/up/south into Earth-fixed coordinates at ELM-Diamant.
+        vec3 n=normalize(point);
+        float c=cos(origin.y), s=sin(origin.y);
+        float lon=origin.x+atan(n.x,c*n.y+s*n.z);
+        float lat=asin(clamp(s*n.y-c*n.z,-1.,1.));
+        vec2 uv=vec2(.5+lon/6.283185307,.5-lat/3.141592654);
+        vec3 rgb=texture2D(worldMap,uv).rgb;
+        vec2 merc=vec2(uv.x,.5-asinh(tan(lat))/6.283185307);
+        vec2 region=(merc*1024.-regionTile)*.5;
+        vec2 district=(merc*4096.-districtTile)*.5;
+        vec2 local=(merc*16384.-siteTile)/vec2(2.,3.);
+        rgb=mix(rgb,texture2D(regionMap,region).rgb,weight(region));
+        rgb=mix(rgb,texture2D(districtMap,district).rgb,weight(district));
+        return mix(rgb,texture2D(siteMap,local).rgb,weight(local));
+      }
       uniform float altitude, travel, clock;
       varying vec3 ray;
       const float R = 6371.;
@@ -51,13 +79,15 @@ export function orbitalEarth(scene) {
       }
       void main(){
         vec3 d=normalize(ray);
-        float h=R+altitude+.022;
+        // Satellite mode is a map overview, independent of the vehicle camera scale.
+        float viewHeight=2.+altitude*6.+23000.*smoothstep(10.,500.,altitude);
+        float h=R+(overhead ? viewHeight : altitude+.022);
         vec3 eye=vec3(0,h,0);
         float b=h*d.y;
         vec2 ground=roots(R,b,h);
-        float space=smoothstep(4.,65.,altitude);
-        float horizon=d.y+sqrt(max(0.,1.-R*R/(h*h)));
-        float haze=exp(-abs(horizon)*12.);
+        float space=overhead ? 1. : smoothstep(4.,65.,altitude);
+        float horizon=acos(R/h)-asin(clamp(-d.y,-1.,1.));
+        float haze=exp(-abs(horizon)*(overhead ? 125. : 12.));
         float star=step(.9988,noise(floor(globe(d)*620.)+.5))*smoothstep(.1,.55,horizon);
         vec3 sky=mix(vec3(.085,.29,.62),vec3(.001,.003,.012)+star*.7,space);
         vec3 air=mix(vec3(.37,.62,.86),vec3(.02,.24,.68),space);
@@ -66,14 +96,9 @@ export function orbitalEarth(scene) {
           vec3 point=eye+d*ground.x;
           vec3 p=globe(point);
           vec3 normal=normalize(point);
-          float detail=field(p*.25);
-          float coast=p.z*.008+p.x*.0012+field(p*.012)*2.+detail*.18-1.08;
-          float land=smoothstep(-.02,.02,coast);
-          vec3 ocean=mix(vec3(.003,.038,.105),vec3(.008,.22,.29),exp(-abs(coast)*10.));
-          float glint=pow(max(0.,dot(reflect(d,normal),sun)),90.);
-          ocean+=glint*vec3(.67,.69,.65)*detail;
-          vec3 forest=mix(vec3(.013,.052,.025),vec3(.155,.245,.076),detail*detail);
-          color=mix(ocean,forest,land)*(.32+max(0.,dot(normal,sun)));
+          vec3 surface=satellite(p);
+          color=surface*(.55+max(0.,dot(normal,sun)));
+          color+=vec3(.002,.026,.072)*(1.-smoothstep(.0,.046,surface.g));
           color=mix(color,air,.18*haze+.4*exp(-abs(horizon)*60.));
           color=mix(color,air,(1.-space)*exp(-abs(horizon)*16.));
         }
@@ -85,7 +110,7 @@ export function orbitalEarth(scene) {
         else if(base.x>0.) stop=min(stop,base.x);
         float trans=1.;
         vec3 light=vec3(0.);
-        if(stop>start){
+        if(stop>start && !overhead){
           float stride=min(mix(2.,26.,smoothstep(8.,40.,altitude)),(stop-start)/10.);
           for(int i=0;i<10;i++){
             vec3 q=eye+d*(start+(float(i)+.5)*stride);
@@ -105,7 +130,7 @@ export function orbitalEarth(scene) {
           color=mix(color,color*trans+light,visibility);
         }
         color+=vec3(.28,.55,.88)*space*exp(-abs(horizon)*165.);
-        float mist=(1.-smoothstep(.05,3.,altitude))*(1.-smoothstep(.0,.28,d.y));
+        float mist=overhead ? 0. : (1.-smoothstep(.05,3.,altitude))*(1.-smoothstep(.0,.28,d.y));
         color=mix(color,vec3(.34,.58,.735),mist);
         gl_FragColor=vec4(color,1.);
         #include <colorspace_fragment>
@@ -115,7 +140,8 @@ export function orbitalEarth(scene) {
   backdrop.renderOrder = -100;
   scene.add(backdrop);
   return {
-    update(t,altitude,angle) {
+    update(t,altitude,angle,overhead) {
+      uniforms.overhead.value = overhead;
       uniforms.clock.value = t;
       uniforms.altitude.value = altitude;
       uniforms.travel.value = angle;

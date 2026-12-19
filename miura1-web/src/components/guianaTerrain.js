@@ -3,8 +3,10 @@ import {
   MeshStandardMaterial, PlaneGeometry, SRGBColorSpace,
 } from 'three';
 
+import { localCrop } from '../utils/guianaMap';
+
 // Stylised coastal forest. Keep the apron and the southern access road clear.
-export function guianaTerrain(parent) {
+export function guianaTerrain(parent,local) {
   let seed = 6181;
   function random() {
     seed = Math.imul(seed,16807)>>>0;
@@ -13,17 +15,9 @@ export function guianaTerrain(parent) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 1024;
   const ctx = canvas.getContext('2d');
+  ctx.drawImage(local,...localCrop(512),0,0,1024,1024);
   ctx.translate(512,512);
   ctx.scale(2,2);
-  ctx.fillStyle = '#547046';
-  ctx.fillRect(-256,-256,512,512);
-  const channel = x => -85+16*Math.sin(x*.033)+6*Math.sin(x*.087);
-  for (let x=-256;x<256;x++) {
-    ctx.fillStyle = '#827c51';
-    ctx.fillRect(x,channel(x)-13,1.3,26);
-    ctx.fillStyle = '#347881';
-    ctx.fillRect(x,channel(x)-10,1.3,20);
-  }
   for (let i=0;i<32000;i++) {
     ctx.fillStyle = random()<.5?'#182e201a':'#d6b9691c';
     ctx.fillRect(random()*512-256,random()*512-256,random()*4,random()*3);
@@ -35,7 +29,7 @@ export function guianaTerrain(parent) {
   for (let i=0;i<coords.count;i++) {
     const x = coords.getX(i), z = -coords.getY(i);
     const clearance = Math.max(Math.abs(x)-43,Math.abs(z)-25);
-    if (clearance>0 && Math.abs(x)>8 && Math.abs(z-channel(x))>13) {
+    if (clearance>0 && Math.abs(x)>8) {
       coords.setZ(i,Math.min(1,clearance/24)*(1.6*Math.sin(.08*x)*Math.cos(.11*z)+random()*.6));
     }
   }
@@ -49,7 +43,7 @@ export function guianaTerrain(parent) {
   let count = 0;
   for (let i=0;i<3000;i++) {
     const x = (random()-.5)*290, z = (random()-.5)*270;
-    if ((Math.abs(x)<46 && Math.abs(z)<29) || (z>0 && Math.abs(x)<11) || Math.abs(z-channel(x))<14) continue;
+    if ((Math.abs(x)<46 && Math.abs(z)<29) || (z>0 && Math.abs(x)<11)) continue;
     const r = 1.4+random()*2.9;
     const y = r-5+random()*2;
     ctx.fillStyle = '#0c211ab0';

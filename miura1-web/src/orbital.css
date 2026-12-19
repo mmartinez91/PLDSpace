@@ -33,3 +33,10 @@
 }
 .orbital section::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,#0213258a,transparent 34%,transparent 73%,#02132550)}
 .orbital article,.orbital aside,.five-view{z-index:1}
+@media(max-width:420px){
+ .five-view{padding:4px 6px;font-size:12px}
+}
+.map-pin{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:13px;height:13px;background:#ff832e;border:2px solid white;box-shadow:0 0 0 6px #ff832e55,0 1px 5px #000;border-radius:50%;pointer-events:none}
+@media(max-width:800px){.map-pin{top:calc(50% + 35.5px)}}
+.orbital .map-credit{position:absolute;z-index:1;right:3%;bottom:5%;font-size:10px;color:#f5f8ff;background:#031222c9;border-radius:4px}
+@media(max-width:800px){.orbital .map-credit{bottom:51px;right:2%;font-size:9px;padding:4px}}

@@ -6,7 +6,7 @@ import { guianaTerrain } from './guianaTerrain';
 import { ramp } from '../utils/orbitalFlight';
 
 // Artistic reconstruction of the ELM-Diamant setting, not a site plan.
-export function kourou(scene) {
+export function kourou(scene,local) {
   const pad = new Group();
   scene.add(pad);
   const steel = 0x708597, concrete = 0xadb4b5, rust = 0xcb4926;
@@ -20,7 +20,7 @@ export function kourou(scene) {
     node.rotation.z = angle;
     pad.add(node);
   }
-  const terrain = guianaTerrain(pad);
+  const terrain = guianaTerrain(pad,local);
   box(0,-5.45,0,84,.2,48,concrete);
   box(0,-5.45,42,12,.24,100,steel);
   for (let i=0;i<12;i++) box(0,-5.30,27+i*5,.15,.02,2,concrete);
@@ -68,9 +68,9 @@ export function kourou(scene) {
   });
   return {
     dispose() { map.dispose(); terrain.dispose(); },
-    update(t,altitude) {
+    update(t,altitude,overhead) {
       pad.position.y = -17.85-altitude*1000;
-      pad.visible = altitude<.22;
+      pad.visible = !overhead && altitude<.22;
       if (!pad.visible) return;
       clouds.forEach((puff,i)=>{
         const age = (t/5+i/64)%1;

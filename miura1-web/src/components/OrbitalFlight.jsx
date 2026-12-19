@@ -4,7 +4,7 @@ import { sources } from '../data/projects';
 import OrbitalProfile from './OrbitalProfile';
 import '../orbital.css';
 
-function Vehicle({ state, onFailure }) {
+function Vehicle({ state, onFailure, overhead }) {
   const canvas = useRef(null);
   const scene = useRef(null);
   const lastX = useRef(0);
@@ -22,9 +22,11 @@ function Vehicle({ state, onFailure }) {
     node.addEventListener('webglcontextlost',lost);
     const observer = new ResizeObserver(() => refresh(n=>n+1));
     observer.observe(node);
-    import('./orbitalScene').then(({createVehicle}) => {
+    import('./orbitalScene').then(async ({createVehicle}) => {
       if (disposed) return;
-      scene.current = createVehicle(node,context);
+      const vehicle = await createVehicle(node,context,()=>disposed);
+      if (disposed) return;
+      scene.current = vehicle;
       refresh(n=>n+1);
     }).catch(() => { if (!disposed) lost(); });
     return () => {
@@ -36,8 +38,8 @@ function Vehicle({ state, onFailure }) {
     };
   },[onFailure]);
   useEffect(() => {
-    scene.current?.draw(state,rotation);
-  },[state,rotation,revision]);
+    scene.current?.draw(state,rotation,overhead);
+  },[state,rotation,revision,overhead]);
   return <canvas aria-label="MIURA 5 en 3D · arrastra para girar" ref={canvas}
     onPointerDown={e=>{
       lastX.current = e.clientX;
@@ -80,6 +82,7 @@ export default function OrbitalFlight() {
   const [playing,setPlaying] = useState(false);
   const [rate,setRate] = useState(2);
   const [fallback,setFallback] = useState(false);
+  const [overhead,setOverhead] = useState(false);
   const [orbit,setOrbit] = useState(false);
   const dialog = useRef(null);
   const state = sample(time);
@@ -110,16 +113,21 @@ export default function OrbitalFlight() {
       {fallback && <div className="sky-five" style={{opacity:ramp(state.altitude/40),
         transform:'translate3d('+(-state.angle*12)+'%, '+(8-8*ramp(state.altitude/500))+'%, 0)'}}/>}
       <div className="vehicle-five">
-        {orbit ? <Orbit state={state}/> : fallback ? <OrbitalProfile state={state}/> : <Vehicle state={state} onFailure={setFallback}/>}
+        {orbit ? <Orbit state={state}/> : fallback ? <OrbitalProfile state={state}/> : <Vehicle overhead={overhead} state={state} onFailure={setFallback}/>}
       </div>
+      {overhead && !orbit && !fallback && <span className="map-pin" aria-label="Posición simulada en superficie"/>}
       <article><small>SIMULACIÓN FAN · TIEMPOS ESTIMADOS</small>
         <h2>{time>=150 && time<153?'Corte de motores':title}</h2>
         <p>{time>=150 && time<153?'Finaliza el impulso de los cinco TEPREL-C.':description}</p>
       </article>
       <aside><small>ALTITUD</small>{state.altitude.toFixed(1)} km
         <small>VELOCIDAD</small>{state.speed.toFixed(3)} km/s</aside>
+      {!orbit && !fallback && <button className="map-credit" onClick={()=>{setPlaying(false);dialog.current.showModal();}}>
+        NASA Earth Observatory · EOxCloudless 2016 ↗
+      </button>}
       <div className="five-view">
-        <button aria-pressed={!orbit} onClick={()=>setOrbit(false)}>{fallback?'Vista 2D · Sin WebGL':'Vehículo 3D'}</button>
+        <button aria-pressed={!orbit && (!overhead || fallback)} onClick={()=>{setOrbit(false); setOverhead(false);}}>{fallback?'Vista 2D · Sin WebGL':'Vehículo 3D'}</button>
+        {!fallback && <button aria-pressed={!orbit && overhead} onClick={()=>{setOrbit(false); setOverhead(true);}}>Satélite</button>}
         <button aria-pressed={orbit} onClick={()=>setOrbit(true)}>Órbita</button>
       </div>
     </section>
@@ -139,7 +147,10 @@ export default function OrbitalFlight() {
       <button className="dialog-close" aria-label="Cerrar" onClick={()=>dialog.current.close()}>×</button>
       <h2>Un vuelo posible</h2>
       <p>PLD Space publica la altura de 35,7 m, el diámetro de 2 m, los cinco TEPREL-C y el motor de vacío. El modelo 3D es propio. La torre, los depósitos y la vegetación son una interpretación del <a href="https://www.pldspace.com/en/news/pld-space-the-first-private-european-company-to-sign-the-development-contract-of-its-launch-complex-at-elm-diamant-in-csg.html" target="_blank" rel="noreferrer">complejo ELM-Diamant en Kourou</a>.</p>
-      <p>Arrastra en horizontal para girar la cámara alrededor del vehículo. La Tierra se representa mediante una esfera con océano y nubes volumétricas generados por ordenador. La costa y la vegetación son ilustrativas y no reproducen cartografía real.</p>
+      <p>Arrastra en horizontal para girar. Satélite muestra el punto bajo el vehículo a escala variable, sin las nubes simuladas. El rumbo hacia el este es ilustrativo. El relieve, la vegetación y las instalaciones son recreaciones. Las imágenes son históricas.</p>
+      <h3>Cartografía satelital</h3>
+      <p>Tierra · <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/">NASA Earth Observatory</a>, Blue Marble Next Generation, julio de 2004. Reto Stöckli.</p>
+      <p>Kourou · <a href="https://cloudless.eox.at/">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016). Mosaico recortado y reproyectado bajo <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
       <p>Escenario ilustrativo desde Kourou sin etapa adicional. Los tiempos, la trayectoria interpolada, la separación, la cofia y el satélite son supuestos de esta simulación. No hay telemetría real.</p>
       <p>La inserción a 500 km se define con velocidad radial nula y velocidad circular √(μ/r), con μ = 398600,44 km³/s² y radio terrestre de 6371 km. La vista orbital muestra el plano de vuelo, sin rotación terrestre ni perturbaciones.</p>
       <ul>{['five','tests'].map(id=><li key={id}><a target="_blank" rel="noreferrer" href={sources[id].url}>PLD Space · {sources[id].title}</a></li>)}</ul>
