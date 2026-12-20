@@ -16,14 +16,18 @@ async function mosaic(level,[x,y],rows) {
   canvas.height = rows*256;
   const ctx = canvas.getContext('2d');
   tiles.forEach((tile,i)=>ctx.drawImage(tile,(i%2)*256,Math.floor(i/2)*256));
-  return {canvas,tiles};
+  return {canvas};
 }
 
 export async function satelliteMaps() {
   const [world,region,district,local] = await Promise.all([
-    image('world-200407'),mosaic(10,regionalTile,2),mosaic(12,districtTile,2),mosaic(14,closeTile,3),
+    image('world-200407'),mosaic(10,regionalTile,2),mosaic(12,districtTile,2),
+    image('kourou-20261007').catch(async()=> (await mosaic(14,closeTile,3)).canvas),
   ]);
-  const maps = [world,region.canvas,district.canvas,local.canvas].map(source=>{
+  const ground = document.createElement('canvas');
+  ground.width = ground.height = 256;
+  ground.getContext('2d').drawImage(local,256,256,256,256,0,0,256,256);
+  const maps = [world,region.canvas,district.canvas,local].map(source=>{
     const texture = new Texture(source);
     texture.flipY = false; // row zero is north in both projections
     texture.colorSpace = SRGBColorSpace;
@@ -32,7 +36,7 @@ export async function satelliteMaps() {
   });
   maps[0].wrapS = RepeatWrapping;
   return {
-    world:maps[0],region:maps[1],district:maps[2],local:maps[3],ground:local.tiles[3],
+    world:maps[0],region:maps[1],district:maps[2],local:maps[3],ground,
     dispose() { maps.forEach(map=>map.dispose()); },
   };
 }

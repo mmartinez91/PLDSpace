@@ -68,10 +68,24 @@ test('satellite imagery loads from Pages and keeps the selected time',async ({pa
   await page.goto('./#vuelo-5?t=540');
   await page.getByRole('button',{name:'Satélite'}).click();
   await page.waitForFunction(()=>document.querySelector('canvas')?.width>300);
-  expect(assets.size).toBe(15);
+  expect(assets.size).toBe(10);
+  expect([...assets].some(url=>url.endsWith('kourou-20261007.jpg'))).toBe(true);
   await expect(page.getByLabel('Posición simulada en superficie')).toBeVisible();
   await expect(page.locator('output')).toHaveText('T+09:00');
   await page.getByText('Fuentes y método',{exact:false}).click();
   await expect(page.getByRole('link',{name:'NASA Earth Observatory'})).toBeVisible();
   await expect(page.getByText('CC BY 4.0')).toBeVisible();
+});
+
+test('the 2016 local mosaic backs up the new Sentinel image',async ({page})=>{
+  const backup = new Set();
+  await page.route('**/kourou-20261007.jpg',route=>route.abort());
+  page.on('response',response=>{
+    if(response.ok() && response.url().includes('/sat-14-')) backup.add(response.url());
+  });
+  await page.goto('./#vuelo-5');
+  await page.waitForFunction(()=>document.querySelector('canvas')?.width>300);
+  expect(backup.size).toBe(6);
+  await page.getByRole('button',{name:'Satélite'}).click();
+  await expect(page.getByLabel('Posición simulada en superficie')).toBeVisible();
 });

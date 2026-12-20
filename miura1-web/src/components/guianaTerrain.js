@@ -3,6 +3,7 @@ import {
   MeshStandardMaterial, PlaneGeometry, SRGBColorSpace,
 } from 'three';
 
+import { terrainOffset } from '../utils/kourouElevation';
 import { localCrop } from '../utils/guianaMap';
 
 // Stylised coastal forest. Keep the apron and the southern access road clear.
@@ -16,6 +17,7 @@ export function guianaTerrain(parent,local) {
   canvas.width = canvas.height = 1024;
   const ctx = canvas.getContext('2d');
   ctx.drawImage(local,...localCrop(512),0,0,1024,1024);
+  const surface = ctx.getImageData(0,0,1024,1024).data;
   ctx.translate(512,512);
   ctx.scale(2,2);
   for (let i=0;i<32000;i++) {
@@ -28,10 +30,7 @@ export function guianaTerrain(parent,local) {
   const coords = ground.geometry.attributes.position;
   for (let i=0;i<coords.count;i++) {
     const x = coords.getX(i), z = -coords.getY(i);
-    const clearance = Math.max(Math.abs(x)-43,Math.abs(z)-25);
-    if (clearance>0 && Math.abs(x)>8) {
-      coords.setZ(i,Math.min(1,clearance/24)*(1.6*Math.sin(.08*x)*Math.cos(.11*z)+random()*.6));
-    }
+    coords.setZ(i,terrainOffset(x,z));
   }
   ground.geometry.computeVertexNormals();
   ground.rotation.x = -Math.PI/2;
@@ -44,8 +43,11 @@ export function guianaTerrain(parent,local) {
   for (let i=0;i<3000;i++) {
     const x = (random()-.5)*290, z = (random()-.5)*270;
     if ((Math.abs(x)<46 && Math.abs(z)<29) || (z>0 && Math.abs(x)<11)) continue;
+    // Keep tree crowns away from bright clearings in the optical image.
+    const pixel = 4*(Math.floor(512+z*2)*1024+Math.floor(512+x*2));
+    if (surface[pixel+1]<=surface[pixel] || surface[pixel+1]>140) continue;
     const r = 1.4+random()*2.9;
-    const y = r-5+random()*2;
+    const y = r-5+random()*2+terrainOffset(x,z);
     ctx.fillStyle = '#0c211ab0';
     ctx.beginPath();
     ctx.ellipse(x+r*.6,z-r*.6,r*1.6,r,0,0,7);

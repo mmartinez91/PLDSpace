@@ -14,3 +14,18 @@ test('ELM-Diamant is inside every mosaic with north up and east right',()=>{
   assert.ok(x>0 && y>0 && x+w<256 && y+h<256);
   assert.ok(w>53 && w<54 && w===h);
 });
+
+import { referenceHeight, surfaceHeight, terrainOffset } from '../src/utils/kourouElevation.js';
+
+test('GLO-30 values remain in metres and the apron and access stay level',()=>{
+  assert.equal(referenceHeight,7.1);
+  assert.equal(surfaceHeight(0,0),referenceHeight);
+  assert.ok(Math.abs(surfaceHeight(30.79,0)-7.94)<.01);
+  assert.ok(Math.abs(surfaceHeight(-30.79,0)-8.28)<.01);
+  assert.equal(terrainOffset(42,-24),0);
+  assert.equal(terrainOffset(6,92),0);
+  assert.equal(terrainOffset(220,150),surfaceHeight(220,150)-referenceHeight);
+  for (let x=-256;x<=256;x+=4) {
+    for(let z=-256;z<=256;z+=4) assert.ok(Number.isFinite(terrainOffset(x,z)));
+  }
+});

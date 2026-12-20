@@ -75,6 +75,36 @@ Las teselas `miura5/sat-{z}-{fila}-{columna}.jpg` proceden de
 El navegador une las teselas, transforma las coordenadas geográficas a Web Mercator
 y mezcla las escalas e iluminación sobre una esfera. En el suelo se recorta una
 zona de 512 m centrada en la [referencia publicada para ELM-Diamant](https://politique.pappers.fr/commune/document/9bcd1d8ac249574120c10400795dd306).
-La capa de 2016 precede a la plataforma de MIURA 5. Las construcciones, árboles,
-relieve, nubes y posición de vuelo son ilustrativos. La licencia MIT del código
-no se extiende a estas imágenes.
+Las capas 10 y 12 dan contexto regional. La de nivel 14 se usa como respaldo si
+falla la descarga de la imagen de 2026. La licencia MIT del código no se extiende
+a estos recursos.
+
+### Kourou · 7 de octubre de 2026
+
+Contains modified Copernicus Sentinel data 2026.
+[Condiciones de uso de Sentinel](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice).
+La imagen `miura5/kourou-20261007.jpg` procede del
+[producto Sentinel-2C L2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_22NBL_20261007_0_L2A)
+`S2C_MSIL2A_20261007T135701_N0513_R067_T22NBL_20261007T171603.SAFE`.
+Se recortó la composición de color natural TCI de 10 m, se reproyectó de UTM 22N
+a Web Mercator y se codificó en JPEG. Las 27 × 27 muestras centrales de la
+clasificación SCL a 20 m corresponden a vegetación o suelo descubierto. Hay nubes
+fuera de esa ventana. La escena no representa condiciones en directo.
+
+### Elevación local
+
+[Copernicus DEM GLO-30, licencia y atribución](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM).
+
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+Se extrajeron 21 × 21 muestras de N05 W053 a un segundo de arco, de norte a sur
+y de oeste a este. Se guardan en centímetros redondeados en
+`src/data/kourouSurface.json`. Esa unidad de almacenamiento no indica precisión
+centimétrica. El modelo de superficie incluye copas y edificios y es anterior
+a la escena óptica. La malla de 512 × 512 m interpola las cotas respecto al centro
+(7,10 m), sin exageración vertical. Se suaviza la transición alrededor de la
+plataforma y su acceso nivelados. El encaje de la torre y los árboles es artístico.
+
+Para reproducir ambos recortes desde los GeoTIFF públicos, ejecutar
+`python scripts/kourou.py` desde miura1-web con Rasterio, NumPy y Pillow.
+El proceso es independiente de la compilación web.

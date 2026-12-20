@@ -123,7 +123,7 @@ export default function OrbitalFlight() {
       <aside><small>ALTITUD</small>{state.altitude.toFixed(1)} km
         <small>VELOCIDAD</small>{state.speed.toFixed(3)} km/s</aside>
       {!orbit && !fallback && <button className="map-credit" onClick={()=>{setPlaying(false);dialog.current.showModal();}}>
-        NASA Earth Observatory · EOxCloudless 2016 ↗
+        NASA · EOX · Copernicus ↗
       </button>}
       <div className="five-view">
         <button aria-pressed={!orbit && (!overhead || fallback)} onClick={()=>{setOrbit(false); setOverhead(false);}}>{fallback?'Vista 2D · Sin WebGL':'Vehículo 3D'}</button>
@@ -147,10 +147,13 @@ export default function OrbitalFlight() {
       <button className="dialog-close" aria-label="Cerrar" onClick={()=>dialog.current.close()}>×</button>
       <h2>Un vuelo posible</h2>
       <p>PLD Space publica la altura de 35,7 m, el diámetro de 2 m, los cinco TEPREL-C y el motor de vacío. El modelo 3D es propio. La torre, los depósitos y la vegetación son una interpretación del <a href="https://www.pldspace.com/en/news/pld-space-the-first-private-european-company-to-sign-the-development-contract-of-its-launch-complex-at-elm-diamant-in-csg.html" target="_blank" rel="noreferrer">complejo ELM-Diamant en Kourou</a>.</p>
-      <p>Arrastra en horizontal para girar. Satélite muestra el punto bajo el vehículo a escala variable, sin las nubes simuladas. El rumbo hacia el este es ilustrativo. El relieve, la vegetación y las instalaciones son recreaciones. Las imágenes son históricas.</p>
+      <p>Arrastra en horizontal para girar. Satélite muestra el punto bajo el vehículo a escala variable, sin las nubes simuladas. El rumbo hacia el este es ilustrativo. La vegetación y las instalaciones son recreaciones. Las imágenes son históricas.</p>
       <h3>Cartografía satelital</h3>
       <p>Tierra · <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/">NASA Earth Observatory</a>, Blue Marble Next Generation, julio de 2004. Reto Stöckli.</p>
-      <p>Kourou · <a href="https://cloudless.eox.at/">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016). Mosaico recortado y reproyectado bajo <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      <p>Kourou · Sentinel-2C, 7 de octubre de 2026, 10 m por píxel. Contains modified Copernicus Sentinel data 2026. <a href="https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice">Condiciones de uso</a>.</p>
+      <p>Relieve local · <a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM">Copernicus DEM GLO-30</a>. La superficie incluye vegetación y edificios, con muestras cada 30 m aproximadamente. La plataforma y el acceso se han nivelado para el modelo.</p>
+      <p>produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
+      <p>Región y respaldo local · <a href="https://cloudless.eox.at/">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016). Mosaico recortado y reproyectado bajo <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
       <p>Escenario ilustrativo desde Kourou sin etapa adicional. Los tiempos, la trayectoria interpolada, la separación, la cofia y el satélite son supuestos de esta simulación. No hay telemetría real.</p>
       <p>La inserción a 500 km se define con velocidad radial nula y velocidad circular √(μ/r), con μ = 398600,44 km³/s² y radio terrestre de 6371 km. La vista orbital muestra el plano de vuelo, sin rotación terrestre ni perturbaciones.</p>
       <ul>{['five','tests'].map(id=><li key={id}><a target="_blank" rel="noreferrer" href={sources[id].url}>PLD Space · {sources[id].title}</a></li>)}</ul>
