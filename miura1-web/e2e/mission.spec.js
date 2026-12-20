@@ -120,3 +120,19 @@ test('MIURA 1 cinema shares one clock and one canvas across cuts and seeks', asy
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('El Arenosillo restores the pad, hoses and smoke after ignition and rewind', async ({page}) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type()==='error') errors.push(m.text()); });
+  await page.setViewportSize({width:390,height:840});
+  await page.goto('./#t=-10&cam=cine');
+  await expect(page.getByRole('button',{name:'Revivir el lanzamiento'})).toBeEnabled();
+  const canvas = page.locator('canvas');
+  const before = await canvas.screenshot();
+  await page.locator('.chapter-nav').getByText('Despegue').click();
+  await expect.poll(async()=>before.equals(await canvas.screenshot())).toBe(false);
+  await page.getByRole('button',{name:'Volver al inicio'}).click();
+  await expect.poll(async()=>before.equals(await canvas.screenshot())).toBe(true);
+  expect(errors).toEqual([]);
+});

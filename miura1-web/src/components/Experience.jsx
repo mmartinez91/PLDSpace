@@ -106,7 +106,7 @@ export default function Experience() {
     <directionalLight position={[30, 60, 40]} intensity={2.5} color="#d7e6ff" />
     <directionalLight position={[-20, 8, -20]} intensity={1.8} color="#ff884a" />
     <group ref={local}>
-      <group ref={ground}><LaunchSite /><LaunchTower position={[-1.68, 0.2, 0]} /><SmokeParticles /></group>
+      <group ref={ground}><LaunchSite /><LaunchTower position={[-1.38, -0.24, 0]} /><SmokeParticles /></group>
       <Rocket ref={rocket} />
       <group visible={selectedView !== 'cine'}><LocalTrajectory /></group>
       <Parachute />

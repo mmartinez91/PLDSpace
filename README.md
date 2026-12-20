@@ -30,6 +30,8 @@ Sigue al cohete desde la rampa, cambia de cámara y compara la vista local con e
 
 [PLD Space](https://www.pldspace.com/miura-1.html) publicó un apogeo de **46 km** y una duración de **306 segundos**. La [ponencia A-11, página 30](https://airdrive.eventsair.com/eventsairwesteuprod/production-atpi-public/fb73eb70879540d7ad5ca763da56cf73#page=30) describe el uso de aerofrenos y la apertura del paracaídas de frenado. La trayectoria intermedia, la orientación, la plataforma y los tiempos de despliegue son aproximaciones visuales. Los [criterios de reconstrucción](docs/flight-reconstruction.md) explican el modelo y sus límites.
 
+El [vídeo del primer vuelo de PLD Space](https://www.pldspace.com/en/miura-1.html) y las [fotografías del despegue](https://www.pldspace.com/clon-of-first-launch-6102025053027423) sirvieron de referencia para modelar la plataforma elevada, el mástil inclinado, las barandillas amarillas, la tobera y el acabado de MIURA 1. Los modelos y las texturas del vehículo y la rampa son propios. La distribución del recinto, el paisaje costero, los umbilicales, la luz y el humo son interpretaciones visuales. No se redistribuyen los vídeos ni las fotos.
+
 ## Cómo se hizo
 
 El proyecto se desarrolló mediante **Vibe Coding**. A partir de instrucciones en lenguaje natural, se usaron asistentes de inteligencia artificial para escribir y revisar código, ajustar la animación y preparar pruebas. Las decisiones sobre el vuelo se contrastan con fuentes públicas y se documentan las hipótesis.

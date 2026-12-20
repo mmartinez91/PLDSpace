@@ -6,27 +6,56 @@ import { smoothstep } from '../utils/flightModel';
 import { missionData } from '../data/missionData';
 
 const { ignition } = missionData.animation;
-export default function SmokeParticles({ count = 60 }) {
+// Camera-facing turbulent puffs work in both cinema viewports.
+const vertex = `
+  varying vec2 v;
+  varying float seed;
+  void main(){
+    v=uv*2.-1.;
+    seed=float(gl_InstanceID);
+    vec4 centre=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
+    centre.xy+=position.xy*vec2(instanceMatrix[0].x,instanceMatrix[1].y);
+    gl_Position=projectionMatrix*centre;
+  }
+`;
+const fragment = `
+  varying vec2 v;
+  varying float seed;
+  uniform float age;
+  void main(){
+    vec2 p=v+seed;
+    float eddy=sin(7.*p.x+age)*cos(8.*p.y-age)+.55*sin(16.*p.y+9.*p.x-age*2.);
+    float density=1.-smoothstep(.05,1.,length(v)+eddy*.095);
+    float hot=(1.-smoothstep(1.,6.,age))*(.6+.4*sin(seed));
+    vec3 tint=mix(vec3(.18,.21,.25),vec3(1.,.43,.09),hot);
+    gl_FragColor=vec4(tint*(.87+.28*v.y+.1*eddy),density*.48*smoothstep(0.,.6,age)*(1.-smoothstep(5.,24.,age)));
+    #include <colorspace_fragment>
+  }
+`;
+
+export default function SmokeParticles({ count = 112 }) {
   const mesh = useRef();
   const dummy = useMemo(() => new Object3D(), []);
+  const uniforms = useMemo(()=>({age:{value:0}}),[]);
   useFrame(() => {
-    const { time } = missionStore.getSnapshot();
-    mesh.current.visible = time > ignition && time < 28;
+    const age = missionStore.getSnapshot().time - ignition;
+    mesh.current.visible = age>0 && age<24;
     if (!mesh.current.visible) return;
-    const p = (time - ignition) / (28 - ignition);
-    for (let i = 0; i < count; i++) {
-      const angle = i * 2.39996;
-      const spread = 0.4 + p * (5 + i % 9);
-      dummy.position.set(Math.cos(angle) * spread, 0.3 + p * (i % 5), Math.sin(angle) * spread);
-      dummy.scale.setScalar((0.3 + p * 2) * (0.6 + (i % 7) / 7));
+    mesh.current.material.uniforms.age.value = age;
+    for (let i=0;i<count;i++) {
+      const t = Math.max(0,age-3*i/count);
+      const angle = i*2.39996;
+      const scale = smoothstep(t*3)*(.48+Math.sqrt(t)*(.34+(i%7)/7));
+      const spread = Math.sqrt(t)*(1.1+i%5);
+      dummy.position.set(Math.cos(angle)*spread-t*.95,-1.45+t*(.18+(i%8)*.086),Math.sin(angle)*spread*.65+t*.38);
+      dummy.scale.set(2*scale,1.35*scale,1);
       dummy.updateMatrix();
-      mesh.current.setMatrixAt(i, dummy.matrix);
+      mesh.current.setMatrixAt(i,dummy.matrix);
     }
-    mesh.current.material.opacity = 0.30 * smoothstep(p * 12) * (1 - smoothstep(p));
     mesh.current.instanceMatrix.needsUpdate = true;
   });
-  return <instancedMesh ref={mesh} args={[null, null, count]} visible={false} frustumCulled={false}>
-    <icosahedronGeometry args={[1, 1]} /><meshStandardMaterial color="#aaa9b3" transparent opacity={0.2} depthWrite={false} />
+  return <instancedMesh ref={mesh} args={[null,null,count]} visible={false} frustumCulled={false}>
+    <planeGeometry args={[2,2]}/>
+    <shaderMaterial vertexShader={vertex} fragmentShader={fragment} uniforms={uniforms} transparent depthWrite={false}/>
   </instancedMesh>;
 }
-

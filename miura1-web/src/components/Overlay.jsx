@@ -83,7 +83,7 @@ export default function Overlay({ failure }) {
           <h2>{chapter.title}</h2>
           <p>{chapter.text}</p>
         </div>
-        {beforeLaunch && <button className="launch-cta" disabled={!ready} onClick={() => { missionStore.seek(animation.start); missionStore.toggle(); }}>Revivir el lanzamiento <span aria-hidden="true">↗</span></button>}
+        {beforeLaunch && <button className="launch-cta" disabled={!ready} onClick={() => { missionStore.seek(animation.start); missionStore.toggle(); }} aria-label="Revivir el lanzamiento"><span>Revivir<span className="launch-detail"> el lanzamiento</span></span><span aria-hidden="true">↗</span></button>}
         {finished && <div className="next-mission"><span>EL SIGUIENTE CAPÍTULO</span><h3>MIURA 5 <span>↗</span></h3><p>De la demostración suborbital al vuelo orbital.</p><a href="https://www.pldspace.com/en/miura-5-2.html" target="_blank" rel="noreferrer">Sigue el programa en PLD Space</a></div>}
         <div className="story-footer"><span>EL ARENOSILLO, HUELVA</span><span>02:19 CEST · 00:19 UTC</span></div>
       </section>

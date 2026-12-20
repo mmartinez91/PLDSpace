@@ -12,8 +12,8 @@ export const missionData = {
   recovery: { inflationSeconds: 4, canopyDiameterM: 6, status: 'illustrative' },
   route: { downrangeM: 40000, bearingDeg: 225, status: 'illustrative' },
   sources: [
+    { title: 'PLD Space · Vídeo del primer vuelo', url: 'https://www.pldspace.com/en/miura-1.html', detail: 'Apogeo de 46 km y duración de 306 s. Referencias visuales de El Arenosillo, el mástil, las marcas del vehículo y la ignición. La geometría, los colores y los movimientos son recreaciones propias.' },
     { title: 'PLD Space · Ponencia A-11, ESA 2024, p. 30', url: 'https://airdrive.eventsair.com/eventsairwesteuprod/production-atpi-public/fb73eb70879540d7ad5ca763da56cf73', detail: 'Confirma el uso de aerofrenos y la apertura del paracaídas de frenado. Los tiempos son ilustrativos.' },
-    { title: 'PLD Space · MIURA 1', url: 'https://www.pldspace.com/en/miura-1.html', detail: 'Fecha, lugar de lanzamiento, apogeo de 46 km y duración de 306 s.' },
     { title: 'PLD Space · Primer lanzamiento', url: 'https://www.pldspace.com/clon-of-first-launch-6102025053027423', detail: 'Lanzamiento nocturno: 00:19 UTC del 7 de octubre de 2023.' },
     { title: 'PLD Space · MIURA 5', url: 'https://www.pldspace.com/miura-5.html', detail: 'Programa orbital de dos etapas. Su calendario se consulta en la fuente oficial.' },
   ],

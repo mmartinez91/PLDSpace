@@ -74,3 +74,7 @@
   .sn1-cinema .altitude{margin-top:4px}
   .sn1-cinema .altitude strong{font-size:30px}
 }
+@media(max-width:760px){
+  .app .launch-cta{padding:9px 10px;gap:8px}
+  .launch-cta .launch-detail{display:none}
+}

@@ -46,6 +46,9 @@ const fragmentShader = `
     vec3 d = normalize(ray);
     float distanceToSea = h / max(.002, -d.y);
     vec2 p = cameraPosition.xz + track + distanceToSea * d.xz;
+    // Illustrative coastline and scrub behind the launch deck, in the pad frame.
+    vec2 land = cameraPosition.xz + track + (h+3.12)/max(.002,-d.y)*d.xz;
+    float shore = 205.+dot(land,vec2(.71,-.71))+45.*noise(land*.002)+1800.*(noise(land*.00008)-noise(vec2(0.)));
     float footprint = max(length(dFdx(p)), length(dFdy(p)));
     if (elevation < 0. && distanceToSea < 850.) {
       vec2 drift = p * vec2(.15, .29) - seconds * vec2(.14, .26);
@@ -56,6 +59,17 @@ const fragmentShader = `
                   + .45 * wave(p, vec2(-3.74, 4.12), 7.38, footprint);
       float glint = pow(clamp(.38 + .23 * swell, 0., 1.), 5.);
       ocean += vec3(.044, .093, .13) * glint * (1. - smoothstep(60., 850., distanceToSea));
+    }
+    if (elevation<0. && shore>0.) {
+      float brush = noise(land*.075)*.65+noise(land*.32)*.35;
+      float sand = 1.-smoothstep(20.,75.,shore);
+      vec3 soil = mix(vec3(.002,.006,.004),vec3(.018,.021,.015),brush);
+      soil = mix(soil,vec3(.047,.036,.023),sand);
+      float yard = max(abs(land.x)/30.,abs(land.y)/23.);
+      soil = mix(vec3(.029,.032,.039),soil,smoothstep(.86,1.52,yard));
+      float lamps = smoothstep(.994,1.,hash(floor(land/38.)))*smoothstep(150.,400.,shore);
+      soil += lamps*vec3(.58,.29,.085)*(1.-smoothstep(.01,.12,length(fract(land/38.)-.5)));
+      ocean = mix(ocean,soil,smoothstep(0.,max(9.,footprint*2.),shore)*(1.-smoothstep(60000.,220000.,distanceToSea)));
     }
     vec3 color = mix(ocean, sky, smoothstep(-.001, .001, elevation));
     color += vec3(.008, .028, .046) * haze;
