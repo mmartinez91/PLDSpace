@@ -53,7 +53,13 @@ export async function createVehicle(canvas, context, cancelled) {
   scene.fog = new Fog(0x9ec8df,100,230);
   const camera = new PerspectiveCamera(32,1,.1,500);
   const sun = new DirectionalLight(0xfff1dc,3.8);
-  sun.position.set(-5,7,5);
+  sun.position.set(-50,70,50);
+  sun.castShadow = true;
+  Object.assign(sun.shadow.camera,{left:-48,right:48,bottom:-48,top:48,near:1,far:200});
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.mapSize.set(1024,1024);
+  sun.shadow.normalBias = .045;
+  sun.shadow.bias = -.0002;
   const rim = new DirectionalLight(0x74bbff,3);
   rim.position.set(3,-4,-3);
   scene.add(sun,rim,new AmbientLight(0xbedaff,.72));
@@ -69,6 +75,7 @@ export async function createVehicle(canvas, context, cancelled) {
     const mesh = new Mesh(geometry,new MeshStandardMaterial({
       color, roughness:.52, metalness:color===steel?.72:.12, side:DoubleSide,
     }));
+    mesh.castShadow = true;
     parent.add(mesh);
     mesh.position.set(x,y,z);
     return mesh;
@@ -170,7 +177,7 @@ export async function createVehicle(canvas, context, cancelled) {
       const { distance, focus } = framing({ t,gap,release,tilt },camera.aspect);
       earth.update(t,altitude,angle,overhead);
       const pitch = Math.acos(6371/(6371+altitude))-.068;
-      const elevation = Math.tan(.16+(pitch-.16)*ramp(t/28));
+      const elevation = Math.tan(.29+(pitch-.29)*ramp(t/28));
       camera.position.set(distance*Math.sin(azimuth),distance*elevation,distance*Math.cos(azimuth));
       camera.up.set(0,1,0);
       if (overhead) {
@@ -180,9 +187,10 @@ export async function createVehicle(canvas, context, cancelled) {
       vehicle.visible = !overhead;
       camera.lookAt(0,0,0);
       camera.updateProjectionMatrix();
+      renderer.shadowMap.enabled = !overhead && altitude<.22;
       pad.update(t,altitude,overhead);
       scene.fog.near = distance+12;
-      scene.fog.far = distance+148;
+      scene.fog.far = distance+205;
       vehicle.rotation.z = -tilt;
       const offset = -focus;
       vehicle.position.set(offset*Math.sin(tilt),offset*Math.cos(tilt),0);
@@ -209,6 +217,7 @@ export async function createVehicle(canvas, context, cancelled) {
     },
     dispose() {
       scene.traverse(node => {
+        if (node.isInstancedMesh) node.dispose();
         node.geometry?.dispose();
         node.material?.dispose();
       });
@@ -217,6 +226,7 @@ export async function createVehicle(canvas, context, cancelled) {
       pad.dispose();
       upperPaint.dispose();
       paint.dispose();
+      sun.shadow.dispose();
       renderer.dispose();
     },
   };

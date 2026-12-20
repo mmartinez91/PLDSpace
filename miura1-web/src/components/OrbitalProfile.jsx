@@ -16,6 +16,16 @@ export default function OrbitalProfile({ state }) {
         <stop stopColor="white"/><stop offset=".35" stopColor="#ffba58"/><stop offset="1" stopColor="#ff6526" stopOpacity="0"/>
       </linearGradient>
     </defs>
+    {state.altitude<.05 && <g transform={`translate(0 ${22+focus+state.altitude*1000})`}>
+      <path d="M-50 5H50V12H-50Z" fill="#946849"/>
+      <path d="M-23 5H23M-3 5V0H3V5" fill="#505b65" stroke="#afb7bd" strokeWidth=".5"/>
+      <path d="M-17 5L-15 -27L-13 5M-15 -27V-34" stroke="#606e78" fill="none" strokeWidth=".35"/>
+      <path d="M10 5V-4H28V5" fill="#bbc6d0" stroke="#ba2b40" strokeWidth=".5"/>
+      <g transform={`rotate(${9*ramp(t/2.5)} 2.4 5)`} stroke="#647384" fill="none" strokeWidth=".22">
+        <rect x="1.6" y="-34" width="1.6" height="39"/>
+        {Array.from({length:13},(_,i)=><path key={i} d={`M1.6 ${5-3*i}l1.6 -3h-1.6l1.6 3`}/>)}
+      </g>
+    </g>}
     <g transform={`rotate(${tilt*180/Math.PI}) translate(0 ${focus})`} fill="url(#skin)">
       <g transform={`translate(0 ${gap}) rotate(${-gap*.68} 0 11)`}>
         <rect x="-1" width="2" height="21.5"/>

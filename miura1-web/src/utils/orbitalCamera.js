@@ -12,6 +12,6 @@ export function framing({ t, gap, release, tilt }, aspect) {
   const breadth = 5+7*free+11*ramp((t-186)/6)*(1-ramp((t-193)/10));
   const vertical = length*Math.cos(tilt)+breadth*Math.sin(tilt);
   const horizontal = length*Math.sin(tilt)+breadth*Math.cos(tilt);
-  const height = Math.max(vertical*1.38,horizontal*1.48/aspect,length*1.12,16);
+  const height = Math.max(vertical*1.38,horizontal*1.48/aspect,length*1.12,16,56*(1-ramp(t/16)));
   return { focus, distance:height/(2*Math.tan(16*Math.PI/180)) };
 }

@@ -89,3 +89,22 @@ test('the 2016 local mosaic backs up the new Sentinel image',async ({page})=>{
   await page.getByRole('button',{name:'Satélite'}).click();
   await expect(page.getByLabel('Posición simulada en superficie')).toBeVisible();
 });
+
+test('Kourou restores the support and exhaust after a backward seek',async ({page})=>{
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('console',message=>{if(message.type()==='error') errors.push(message.text());});
+  await page.setViewportSize({width:960,height:680});
+  await page.goto('./#vuelo-5');
+  await page.waitForFunction(()=>document.querySelector('canvas')?.width>300);
+  const canvas = page.locator('canvas');
+  const start = await canvas.screenshot();
+  const timeline = page.getByLabel('Tiempo de vuelo');
+  await timeline.press('PageUp');
+  await expect.poll(async()=>start.equals(await canvas.screenshot())).toBe(false);
+  await timeline.press('Home');
+  await expect.poll(async()=>start.equals(await canvas.screenshot())).toBe(true);
+  await page.getByText('Fuentes y método',{exact:false}).click();
+  await expect(page.getByRole('link',{name:/vídeo de PLD Space/})).toBeVisible();
+  expect(errors).toEqual([]);
+});

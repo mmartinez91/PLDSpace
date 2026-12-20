@@ -67,3 +67,14 @@ El despliegue usa solo `miura1-web/dist/`. El PDF de referencia y el historial d
 1. En **Settings → Pages**, selecciona **GitHub Actions** como origen.
 2. En **Actions → MIURA 1 → Run workflow**, selecciona `main` y activa **Publicar la web verificada en GitHub Pages**.
 3. Tras superar las pruebas, el trabajo `deploy` mostrará la dirección de la web.
+
+### Referencias visuales de ELM-Diamant
+
+El [vídeo de enero de 2026 de PLD Space](https://www.youtube.com/watch?v=Z7H-mxDOEHg&t=946s)
+y la [fotografía aérea de las obras](https://www.pldspace.com/en/news/pld-space-increases-investment-in-its-launch-complex-at-the-guiana-space-centre-csg-to-35-million-euros.html)
+muestran los movimientos de tierra y el entorno forestal.
+La [vista conceptual del complejo](https://cdn.futura-sciences.com/sources/images/CSG_Diamant_Miura5_PLDspace_01.jpg)
+orienta el aspecto del mástil, el soporte, la nave y los pórticos.
+[PLD Space documenta la integración de los equipos de tierra](https://www.pldspace.com/en/news/pld-space-begins-system-level-testing-of-miura5-with-three-vehicles-manufactured-and-expanded-industrial-capabilities.html).
+La geometría, las distancias, la animación del soporte y el escape son ilustrativos.
+Las fotografías y el vídeo se enlazan como referencias y no se distribuyen en la web.
