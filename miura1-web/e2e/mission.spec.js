@@ -41,7 +41,7 @@ test('map loads on demand and returning to cinematic preserves time and canvas s
   await page.getByRole('button', { name: 'España', exact: true }).click();
   await page.getByRole('button', { name: 'Volver al mapa' }).click();
   await expect(page.locator('.map-vehicle-label')).toBeVisible();
-  await page.getByRole('button', { name: 'Cinemática' }).click();
+  await page.getByRole('button', { name: 'Seguimiento' }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('canvas')).toHaveAttribute('width', '390');
   await expect(page.getByRole('slider')).toHaveValue('170');
@@ -95,4 +95,28 @@ test('3D starts without multisampling if the first context request fails', async
   await expect(page.getByRole('button', { name: 'Reproducir misión' })).toBeEnabled();
   await expect(page.locator('canvas')).toBeVisible();
   await expect(page.locator('.flight-profile')).toHaveCount(0);
+});
+
+test('MIURA 1 cinema shares one clock and one canvas across cuts and seeks', async ({page}) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type()==='error') errors.push(m.text()); });
+  await page.setViewportSize({width:360,height:800});
+  await page.goto('./#t=10&cam=cine');
+  const button = name => page.getByRole('button',{name,exact:true});
+  await expect(button('Cine')).toHaveAttribute('aria-pressed','true');
+  await button('Reproducir misión').click();
+  await expect(page.locator('.sn1-shot')).toContainText('Popa');
+  await button('Pausar misión').click();
+  await page.locator('.chapter-nav').getByText('Paracaídas').click();
+  await expect(page.locator('.sn1-preview')).toContainText('Paracaídas');
+  await page.locator('.chapter-nav').getByText('Apogeo').click();
+  await expect(page.locator('.sn1-shot')).toContainText('Apogeo');
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await button('Seguimiento').click();
+  await expect(page.locator('.sn1-preview')).toHaveCount(0);
+  await button('Cine').click();
+  await expect(page.getByRole('slider')).toHaveValue('170');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
 });

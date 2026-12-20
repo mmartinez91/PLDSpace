@@ -5,7 +5,7 @@ import { missionStore, VIEWS, isGeographic } from '../utils/missionStore';
 import { sampleFlight, formatTime } from '../utils/flightModel';
 
 const { apogeeKm, duration, vehicle, animation } = missionData;
-const VIEW_LABELS = { cinematic: 'Cinemática', wide: 'Panorámica', spain: 'España', regional: 'Trayectoria' };
+const VIEW_LABELS = { cinematic: 'Seguimiento', cine: 'Cine', wide: 'Panorámica', spain: 'España', regional: 'Trayectoria' };
 const decimal = value => String(value).replace('.', ',');
 const chartX = t => Math.max(0, t) / duration * 220 + 5;
 const chartY = km => 75 - km / apogeeKm * 65;
@@ -54,7 +54,7 @@ export default function Overlay({ failure }) {
   async function share() {
     missionStore.pause();
     const url = new URL(window.location.href);
-    url.hash = 't=' + Math.round(missionStore.getSnapshot().time);
+    url.hash = 't=' + Math.round(missionStore.getSnapshot().time * 10) / 10 + (view==='cine' ? '&cam=cine' : '');
     setShareLink(url.href);
     try {
       if (navigator.share) {
@@ -112,6 +112,7 @@ export default function Overlay({ failure }) {
       <h2 id="sources-title">Historia real.<br />Trayectoria ilustrativa.</h2>
       <p>Representamos el vuelo del 7 de octubre de 2023, con un apogeo de {apogeeKm} km y una duración de {duration} segundos publicados por PLD Space.</p>
       <h3>Qué es aproximado</h3>
+      <p>El modo cine combina dos perspectivas simuladas del mismo vehículo. Las cámaras y sus posiciones son ilustrativas.</p>
       <p>El paracaídas de frenado se abrió durante el vuelo según PLD Space (ponencia A-11, simposio ESA 2024). Aquí su despliegue a T+285 s, diámetro de 6 m y orientación son aproximaciones visuales. El recorrido de 40 km hacia el suroeste es un escenario nominal, no la localización medida del amerizaje. La posición de El Arenosillo es aproximada y el mapa conserva la curvatura terrestre esférica.</p>
       <p>La curva de altitud, el instante de apogeo, la ignición, el corte de motor, la orientación, el recorrido horizontal y el entorno son decisiones de reconstrucción visual. No son telemetría medida ni una predicción física. No se escenifica una recuperación exitosa del vehículo.</p>
       <h3>Por qué no son 153 km</h3>
@@ -119,7 +120,7 @@ export default function Overlay({ failure }) {
       <h3>Cartografía regional</h3><p>Base NASA Blue Marble y cobertura IGN de España con detalle progresivo de Huelva y El Arenosillo. PNOA máxima actualidad / mosaico Sentinel-2, CC BY 4.0, © Instituto Geográfico Nacional de España y organismos coproductores. Imágenes consultadas el 10 de septiembre de 2026; no corresponden necesariamente al día del lanzamiento ni representan relieve en 3D. <a href="https://www.ign.es/web/politica-datos" target="_blank" rel="noreferrer">Fuente y licencia IGN</a>.</p><h3>Fuentes primarias</h3>
       <ul>{missionData.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.title} ↗</a><p>{source.detail}</p></li>)}</ul>
       <h3>El camino hasta Huelva</h3><p>Elche: desarrollo y fabricación. Teruel: ensayos. El Arenosillo: lanzamiento. Esta escena se centra en el vuelo, no en un mapa a escala de las instalaciones.</p>
-      <h3>Próximo capítulo: MIURA 5</h3><p>Una futura simulación necesitará su propio vehículo, etapas y perfil orbital. No atribuimos al programa una fecha de lanzamiento confirmada.</p>
+      <h3>Próximo capítulo: MIURA 5</h3><p>El <a href="#vuelo-5?cam=cine">modo cine de MIURA 5</a> sigue las dos etapas en un escenario orbital ilustrativo.</p>
       <p className="model-note">Fuentes consultadas el 9 de septiembre de 2026. Creado por Proyingel como homenaje independiente a la ingeniería de PLD Space. Instante seleccionado: <SelectedInstant />.</p>
     </dialog>
   </div>;

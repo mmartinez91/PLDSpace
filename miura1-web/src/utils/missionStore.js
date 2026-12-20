@@ -1,7 +1,7 @@
 import { advanceTime, sanitizeTime, timeFromHash } from './flightModel.js';
 import { missionData } from '../data/missionData.js';
 
-export const VIEWS = ['cinematic', 'wide', 'spain', 'regional'];
+export const VIEWS = ['cinematic', 'wide', 'spain', 'regional', 'cine'];
 export const isGeographic = view => view === 'spain' || view === 'regional';
 const { start } = missionData.animation;
 

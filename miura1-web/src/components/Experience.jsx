@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Vector3 } from 'three';
+import SuborbitalCinema from './SuborbitalCinema';
 import Rocket from './Rocket';
 import LocalTrajectory from './LocalTrajectory';
 import { mapPosition, MAP_SCALE } from '../utils/regionalMap';
@@ -107,7 +108,7 @@ export default function Experience() {
     <group ref={local}>
       <group ref={ground}><LaunchSite /><LaunchTower position={[-1.68, 0.2, 0]} /><SmokeParticles /></group>
       <Rocket ref={rocket} />
-      <LocalTrajectory />
+      <group visible={selectedView !== 'cine'}><LocalTrajectory /></group>
       <Parachute />
       <Earth />
       <group ref={splash} visible={false} position={[0, 0.06, 0]}>
@@ -116,6 +117,7 @@ export default function Experience() {
       </group>
     </group>
     <group ref={map} visible={false}><Suspense fallback={null}>{isGeographic(selectedView) && <RegionalMap />}</Suspense></group>
+    {selectedView === 'cine' && <SuborbitalCinema rocket={rocket} />}
     <OrbitControls ref={controls} enablePan={false} enableDamping={false} />
   </>;
 }

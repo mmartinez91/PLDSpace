@@ -127,3 +127,16 @@ test('illustrative airbrakes open progressively on reentry and rewind with missi
   assert.equal(sampleFlight(mid).airbrakes, 0.5);
   assert.equal(sampleFlight(0).airbrakes, 0);
 });
+
+test('MIURA 1 cinema cuts follow the flight clock in both directions', async () => {
+  const { suborbitalShot } = await import('../src/utils/suborbitalCinema.js');
+  const store = createMissionStore(timeFromHash('#t=170&cam=cine'));
+  store.setView('cine');
+  assert.equal(store.getSnapshot().view, 'cine');
+  for (const [t, main] of [[170,'horizon'], [212,'brakes'], [295,'canopy'], [306,'follow'], [16,'aft'], [-1,'engine']]) {
+    store.seek(t);
+    const shot = suborbitalShot(store.getSnapshot().time);
+    assert.equal(shot.main, main);
+    assert.notEqual(shot.main, shot.inset);
+  }
+});

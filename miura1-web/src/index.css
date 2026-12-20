@@ -54,3 +54,23 @@
   .recovery-controls { font-size: 9px; white-space: normal; width: max-content; max-width: 100%; }
   .recovery-controls button { white-space: nowrap; }
 }
+
+.sn1-preview,.sn1-shot{position:absolute;pointer-events:none;z-index:2;color:#ffc18d;font:10px monospace;letter-spacing:.04em}
+.sn1-preview{width:22%;height:28%;left:74%;bottom:17%;outline:1px solid #ffc18d99;box-shadow:0 6px 24px #01081180}
+.sn1-shot,.sn1-preview span{background:#03111de8;padding:5px 8px;white-space:nowrap}
+.sn1-preview span{position:absolute;left:0;bottom:0}
+.sn1-shot{top:6%;left:50%;transform:translateX(-50%)}
+.sn1-cinema .telemetry dl,.sn1-cinema .model-note{display:none}
+@media(max-width:760px){
+  .sn1-preview{width:34%;height:23%;left:4%;bottom:21%;font-size:8px}
+  .sn1-shot{top:12%;right:4%;left:auto;transform:none;font-size:8px}
+  .sn1-preview span{top:100%;bottom:auto;padding:3px}
+  .app .view-selector button{padding:7px 5px}
+  .sn1-cinema .story-copy p,.sn1-cinema .next-mission{display:none}
+}
+.sn1-cinema .telemetry svg,.sn1-cinema .chart-labels{display:none}
+@media(min-width:761px) and (max-height:680px){
+  .sn1-cinema .telemetry{margin-top:5px}
+  .sn1-cinema .altitude{margin-top:4px}
+  .sn1-cinema .altitude strong{font-size:30px}
+}

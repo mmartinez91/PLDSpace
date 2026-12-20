@@ -4,11 +4,23 @@ import Timeline from './components/Timeline';
 import Overlay from './components/Overlay';
 import SceneBoundary from './components/SceneBoundary';
 import { missionStore } from './utils/missionStore';
+import { useMission } from './utils/useMission';
+import { shotNames, suborbitalShot } from './utils/suborbitalCinema';
 import { timeFromHash } from './utils/flightModel';
 
 const Scene = lazy(() => import('./components/Scene'));
 
+function CameraLabels() {
+  const main = useMission(s => suborbitalShot(s.time).main);
+  const inset = useMission(s => suborbitalShot(s.time).inset);
+  return <>
+    <span className="sn1-shot">CINE · {shotNames[main]}</span>
+    <div className="sn1-preview"><span>{shotNames[inset]}</span></div>
+  </>;
+}
+
 export default function App() {
+  const cinema = useMission(s => s.view==='cine');
   const [failure, setFailure] = useState(null);
   useEffect(() => {
     const onKey = event => {
@@ -19,7 +31,10 @@ export default function App() {
       }
     };
     const onVisibility = () => { if (document.hidden) missionStore.pause(); };
-    const onHash = () => missionStore.seek(timeFromHash(window.location.hash));
+    const onHash = () => {
+      missionStore.seek(timeFromHash(window.location.hash));
+      missionStore.setView(new URLSearchParams(location.hash.slice(1)).get('cam')==='cine' ? 'cine' : 'cinematic');
+    };
     onHash();
     document.addEventListener('keydown', onKey);
     document.addEventListener('visibilitychange', onVisibility);
@@ -31,7 +46,7 @@ export default function App() {
       window.removeEventListener('hashchange', onHash);
     };
   }, []);
-  return <div className="app">
+  return <div className={cinema && !failure ? "app sn1-cinema" : "app"}>
     <div className="scene">
       {failure ? <FlightProfile /> : (
         <SceneBoundary onFailure={setFailure}>
@@ -40,6 +55,7 @@ export default function App() {
           </Suspense>
         </SceneBoundary>
       )}
+      {cinema && !failure && <CameraLabels />}
     </div>
     <div className="scene-shade" aria-hidden="true" />
     <Overlay failure={failure} />

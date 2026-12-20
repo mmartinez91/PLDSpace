@@ -3,6 +3,8 @@
 [Visitar la web](https://mmartinez91.github.io/PLDSpace/) · [MIURA 5](https://mmartinez91.github.io/PLDSpace/#miura-5) · [Cronología](https://mmartinez91.github.io/PLDSpace/#cronologia) · [Fuentes públicas](https://mmartinez91.github.io/PLDSpace/#fuentes)
 
 PLD Space en foco reúne las fichas de MIURA 1, MIURA 5, MIURA 9, MIURA Next, LINCE y SPARK. Explora las etapas de MIURA 5 o abre el [simulador de MIURA 1](https://mmartinez91.github.io/PLDSpace/#t=-10) para revivir el vuelo del 7 de octubre de 2023.
+En el [modo cine de MIURA 1](https://mmartinez91.github.io/PLDSpace/#t=-10&cam=cine), pulsa Reproducir para alternar automáticamente entre seguimiento, motor, vistas a bordo, apogeo y aerofrenos. Una ventana sincronizada ofrece otro ángulo del mismo vehículo. Las cámaras son ilustrativas y requieren WebGL 2. Compartir conserva el instante y el modo cine.
+
 El [simulador orbital de MIURA 5](https://mmartinez91.github.io/PLDSpace/#vuelo-5) permite girar el vehículo arrastrando, avanzar por maniobras y consultar el plano orbital. Sin WebGL 2 se muestran un perfil animado y la vista orbital interactiva. Enlaces directos a la [separación](https://mmartinez91.github.io/PLDSpace/#vuelo-5?t=157) y la [inserción](https://mmartinez91.github.io/PLDSpace/#vuelo-5?t=540).
 El [modo cine de MIURA 5](https://mmartinez91.github.io/PLDSpace/#vuelo-5?cam=cine) alterna planos exteriores, motores y vistas a bordo al pulsar Reproducir. Desde la [separación](https://mmartinez91.github.io/PLDSpace/#vuelo-5?cam=cine&t=153), una ventana sincronizada muestra la otra etapa. Requiere WebGL 2.
 
