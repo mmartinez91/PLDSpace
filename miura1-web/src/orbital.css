@@ -40,3 +40,4 @@
 @media(max-width:800px){.map-pin{top:calc(50% + 35.5px)}}
 .orbital .map-credit{position:absolute;z-index:1;right:3%;bottom:5%;font-size:10px;color:#f5f8ff;background:#031222c9;border-radius:4px}
 @media(max-width:800px){.orbital .map-credit{bottom:51px;right:2%;font-size:9px;padding:4px}}
+@media(max-width:370px){.five-view button{padding:6px 5px;font-size:11px}}

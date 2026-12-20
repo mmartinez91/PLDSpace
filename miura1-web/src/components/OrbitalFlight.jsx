@@ -4,7 +4,7 @@ import { sources } from '../data/projects';
 import OrbitalProfile from './OrbitalProfile';
 import '../orbital.css';
 
-function Vehicle({ state, onFailure, overhead }) {
+function Vehicle({ state, onFailure, overhead, engines }) {
   const canvas = useRef(null);
   const scene = useRef(null);
   const lastX = useRef(0);
@@ -38,8 +38,8 @@ function Vehicle({ state, onFailure, overhead }) {
     };
   },[onFailure]);
   useEffect(() => {
-    scene.current?.draw(state,rotation,overhead);
-  },[state,rotation,revision,overhead]);
+    scene.current?.draw(state,rotation,overhead,engines);
+  },[state,rotation,revision,overhead,engines]);
   return <canvas aria-label="MIURA 5 en 3D · arrastra para girar" ref={canvas}
     onPointerDown={e=>{
       lastX.current = e.clientX;
@@ -82,8 +82,10 @@ export default function OrbitalFlight() {
   const [playing,setPlaying] = useState(false);
   const [rate,setRate] = useState(2);
   const [fallback,setFallback] = useState(false);
-  const [overhead,setOverhead] = useState(false);
-  const [orbit,setOrbit] = useState(false);
+  const [view,setView] = useState('vehicle');
+  const overhead = view==='satellite';
+  const engines = view==='engines';
+  const orbit = view==='orbit';
   const dialog = useRef(null);
   const state = sample(time);
   const done = time>=end;
@@ -113,7 +115,7 @@ export default function OrbitalFlight() {
       {fallback && <div className="sky-five" style={{opacity:ramp(state.altitude/40),
         transform:'translate3d('+(-state.angle*12)+'%, '+(8-8*ramp(state.altitude/500))+'%, 0)'}}/>}
       <div className="vehicle-five">
-        {orbit ? <Orbit state={state}/> : fallback ? <OrbitalProfile state={state}/> : <Vehicle overhead={overhead} state={state} onFailure={setFallback}/>}
+        {orbit ? <Orbit state={state}/> : fallback ? <OrbitalProfile state={state}/> : <Vehicle engines={engines} overhead={overhead} state={state} onFailure={setFallback}/>}
       </div>
       {overhead && !orbit && !fallback && <span className="map-pin" aria-label="Posición simulada en superficie"/>}
       <article><small>SIMULACIÓN FAN · TIEMPOS ESTIMADOS</small>
@@ -126,9 +128,10 @@ export default function OrbitalFlight() {
         NASA · EOX · Copernicus ↗
       </button>}
       <div className="five-view">
-        <button aria-pressed={!orbit && (!overhead || fallback)} onClick={()=>{setOrbit(false); setOverhead(false);}}>{fallback?'Vista 2D · Sin WebGL':'Vehículo 3D'}</button>
-        {!fallback && <button aria-pressed={!orbit && overhead} onClick={()=>{setOrbit(false); setOverhead(true);}}>Satélite</button>}
-        <button aria-pressed={orbit} onClick={()=>setOrbit(true)}>Órbita</button>
+        <button aria-pressed={view==='vehicle' || (fallback && !orbit)} onClick={()=>setView('vehicle')}>{fallback?'Vista 2D · Sin WebGL':'Vehículo 3D'}</button>
+        {!fallback && <button aria-pressed={engines} onClick={()=>setView('engines')}>Motores</button>}
+        {!fallback && <button aria-pressed={overhead} onClick={()=>setView('satellite')}>Satélite</button>}
+        <button aria-pressed={orbit} onClick={()=>setView('orbit')}>Órbita</button>
       </div>
     </section>
     <footer>
@@ -148,6 +151,9 @@ export default function OrbitalFlight() {
       <h2>Un vuelo posible</h2>
       <p>PLD Space publica la altura de 35,7 m, el diámetro de 2 m, los cinco TEPREL-C y el motor de vacío. El modelo 3D es propio. La torre, los depósitos y la vegetación son una interpretación del <a href="https://www.pldspace.com/en/news/pld-space-the-first-private-european-company-to-sign-the-development-contract-of-its-launch-complex-at-elm-diamant-in-csg.html" target="_blank" rel="noreferrer">complejo ELM-Diamant en Kourou</a>.</p>
       <p>Arrastra en horizontal para girar. Satélite muestra el punto bajo el vehículo a escala variable, sin las nubes simuladas. El rumbo hacia el este es ilustrativo. La vegetación y las instalaciones son recreaciones. Las imágenes son históricas.</p>
+      <h3>Vehículo y combustión</h3>
+      <p>La vista Motores sigue las cinco toberas de la primera etapa y pasa al motor de vacío tras la separación. Arrastra para girar la cámara.</p>
+      <p>El acabado se inspira en las <a href={sources.tests.url} target="_blank" rel="noreferrer">fotografías de integración</a> y el <a href="https://www.youtube.com/watch?v=vRyZwdpsaHM&t=30s" target="_blank" rel="noreferrer">ensayo TEPREL-C de 120 segundos</a> de PLD Space. La rotulación, la expansión del escape en altura y la llama en vacío son interpretaciones visuales.</p>
       <h3>Kourou · Obras y diseño previsto</h3>
       <p>El <a href="https://www.youtube.com/watch?v=Z7H-mxDOEHg&t=946s" target="_blank" rel="noreferrer">vídeo de PLD Space (15:46)</a> y la <a href="https://www.pldspace.com/en/news/pld-space-increases-investment-in-its-launch-complex-at-the-guiana-space-centre-csg-to-35-million-euros.html" target="_blank" rel="noreferrer">fotografía aérea de las obras</a> orientan los caminos, el suelo y el límite del bosque.</p>
       <p>El mástil, la nave y los pórticos se inspiran en una <a href="https://cdn.futura-sciences.com/sources/images/CSG_Diamant_Miura5_PLDspace_01.jpg" target="_blank" rel="noreferrer">ilustración del proyecto</a>. La distribución, las dimensiones y la retirada del soporte al despegar son interpretaciones del simulador.</p>

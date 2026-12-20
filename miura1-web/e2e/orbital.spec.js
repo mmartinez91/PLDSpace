@@ -108,3 +108,26 @@ test('Kourou restores the support and exhaust after a backward seek',async ({pag
   await expect(page.getByRole('link',{name:/vídeo de PLD Space/})).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('engine camera switches stages without changing playback time on mobile',async ({page})=>{
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('console',message=>{if(message.type()==='error') errors.push(message.text());});
+  await page.setViewportSize({width:360,height:800});
+  await page.goto('./#vuelo-5?t=12');
+  await page.waitForFunction(()=>document.querySelector('canvas')?.width>300);
+  const engines = page.getByRole('button',{name:'Motores',exact:true});
+  await engines.click();
+  await expect(page.locator('output')).toHaveText('T+00:12');
+  const canvas = page.locator('canvas');
+  const first = await canvas.screenshot();
+  await page.getByRole('button',{name:'Cofia'}).click();
+  await expect(engines).toHaveAttribute('aria-pressed','true');
+  await expect.poll(async()=>first.equals(await canvas.screenshot())).toBe(false);
+  await page.getByRole('button',{name:'Inserción'}).click();
+  await page.getByRole('button',{name:'Vehículo 3D'}).click();
+  await expect(page.locator('output')).toHaveText('T+09:00');
+  await expect(engines).toHaveAttribute('aria-pressed','false');
+  expect(await page.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});

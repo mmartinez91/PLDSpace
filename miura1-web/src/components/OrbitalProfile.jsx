@@ -15,6 +15,10 @@ export default function OrbitalProfile({ state }) {
       <linearGradient id="jet" x2="0" y2="1">
         <stop stopColor="white"/><stop offset=".35" stopColor="#ffba58"/><stop offset="1" stopColor="#ff6526" stopOpacity="0"/>
       </linearGradient>
+      <linearGradient id="vacuum-jet" x2="0" y2="1">
+        <stop stopColor="#fff3dc"/><stop offset=".25" stopColor="#c6d6ff" stopOpacity=".5"/>
+        <stop offset="1" stopColor="#94b7ff" stopOpacity="0"/>
+      </linearGradient>
     </defs>
     {state.altitude<.05 && <g transform={`translate(0 ${22+focus+state.altitude*1000})`}>
       <path d="M-50 5H50V12H-50Z" fill="#946849"/>
@@ -32,13 +36,17 @@ export default function OrbitalProfile({ state }) {
         <rect x="-1" width="2" height="2" fill="#192737"/>
         <rect x="-1" y="2" width="2" height=".25" fill="#ef702c"/>
         <text transform="rotate(-90)" textAnchor="middle" x="-11" y=".26" fontSize=".9" fill="#162435">MIURA 5</text>
-        <rect x="-1" y="21.5" width="2" height=".5" fill="#536374"/>
-        {booster && t>0 && <path d="M-1 22H1L0 33Z" fill="url(#jet)"/>}
+        {[-.65,0,.65].map(x=><g key={x} transform={`translate(${x} 21.5)`}>
+          <path d="M-.12 0H.12L.31 .5H-.31Z" fill="#484347"/>
+          {booster && t>0 && <path transform={`translate(0 .5) scale(1 ${ramp(t/.65)*(1-ramp(t-149))})`}
+            d="M-.31 0H.31L.76 11H-.76Z" fill="url(#jet)"/>}
+        </g>)}
+
       </g>
       <rect x="-1" y="-8.2" width="2" height="8.2"/>
       <rect x="-1" y="-7.9" width="2" height=".32" fill="#ef702c"/>
       {gap>0 && <path d="M-.3 0H.3L.67 1H-.67Z" fill="#75889a"/>}
-      {vacuum && <path d="M-.67 1H.67L1.3 10H-1.3Z" fill="url(#jet)"/>}
+      {vacuum && <path transform={`translate(0 1) scale(1 ${ramp((t-158)/1.5)*(1-ramp(t-539))})`} d="M-.67 0H.67L3 10H-3Z" fill="url(#vacuum-jet)"/>}
       <g transform={`translate(0 ${-9.8-release})`}>
         <rect x={-wings-.6} y="-.6" width={2*wings+1.2} height="1.2" fill="#346ba7"/>
         <rect x="-.6" y="-.9" width="1.2" height="1.8" fill="#e1a84f"/>

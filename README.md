@@ -78,3 +78,14 @@ orienta el aspecto del mástil, el soporte, la nave y los pórticos.
 [PLD Space documenta la integración de los equipos de tierra](https://www.pldspace.com/en/news/pld-space-begins-system-level-testing-of-miura5-with-three-vehicles-manufactured-and-expanded-industrial-capabilities.html).
 La geometría, las distancias, la animación del soporte y el escape son ilustrativos.
 Las fotografías y el vídeo se enlazan como referencias y no se distribuyen en la web.
+
+### MIURA 5 · Acabados y vista Motores
+
+El selector **Motores** acerca la cámara a las cinco toberas de la primera etapa y
+sigue el motor de vacío después de la separación. Se puede girar con el ratón o el dedo.
+La [ficha del vehículo](https://www.pldspace.com/miura-5.html), las
+[fotografías de integración de PLD Space](https://www.pldspace.com/en/news/pld-space-begins-system-level-testing-of-miura5-with-three-vehicles-manufactured-and-expanded-industrial-capabilities.html)
+y el [ensayo de calificación del TEPREL-C](https://www.youtube.com/watch?v=vRyZwdpsaHM&t=30s)
+sirvieron como referencias visuales. Los materiales, la rotulación y el escape se
+generan en el navegador. El ensayo corresponde a un motor en banco. La apariencia
+del conjunto en vuelo y del escape en vacío es ilustrativa.
