@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { chapters, end, period, ramp, sample } from '../utils/orbitalFlight';
+import { eventCaption, replays } from '../utils/orbitalEvents';
 import { sources } from '../data/projects';
 import OrbitalProfile from './OrbitalProfile';
 import '../orbital.css';
@@ -106,7 +107,7 @@ export default function OrbitalFlight() {
     setPlaying(false);
     setTime(t);
   }
-  const [,title,description] = chapters[state.chapter];
+  const [title,description] = eventCaption(time) ?? chapters[state.chapter].slice(1);
   return <main className="orbital">
     <header><a href="#miura-5">← MIURA 5</a>
       <button onClick={()=>{setPlaying(false);dialog.current.showModal();}}>Fuentes y método ↗</button>
@@ -119,8 +120,8 @@ export default function OrbitalFlight() {
       </div>
       {overhead && !orbit && !fallback && <span className="map-pin" aria-label="Posición simulada en superficie"/>}
       <article><small>SIMULACIÓN FAN · TIEMPOS ESTIMADOS</small>
-        <h2>{time>=150 && time<153?'Corte de motores':title}</h2>
-        <p>{time>=150 && time<153?'Finaliza el impulso de los cinco TEPREL-C.':description}</p>
+        <h2>{title}</h2>
+        <p>{description}</p>
       </article>
       <aside><small>ALTITUD</small>{state.altitude.toFixed(1)} km
         <small>VELOCIDAD</small>{state.speed.toFixed(3)} km/s</aside>
@@ -140,6 +141,14 @@ export default function OrbitalFlight() {
         <select aria-label="Ritmo" value={rate} onChange={e=>setRate(Number(e.target.value))}>
           {[.25,1,2,5,10,20].map(v=><option key={v} value={v}>{v}×</option>)}
         </select>
+        <select aria-label="Repetir maniobra" value="" onChange={e=>{
+          setView('vehicle');
+          setTime(Number(e.target.value));
+          setPlaying(true);
+        }}>
+          <option value="" disabled>Maniobras</option>
+          {replays.map(([start,name])=><option key={start} value={start}>{name}</option>)}
+        </select>
         <output>T+{String(Math.floor(time/60)).padStart(2,'0')}:{String(Math.floor(time%60)).padStart(2,'0')}</output>
       </div>
       <input type="range" min="0" max={end} step=".1" value={time} aria-label="Tiempo de vuelo" onChange={e=>seek(Number(e.target.value))}/>
@@ -154,6 +163,9 @@ export default function OrbitalFlight() {
       <h3>Vehículo y combustión</h3>
       <p>La vista Motores sigue las cinco toberas de la primera etapa y pasa al motor de vacío tras la separación. Arrastra para girar la cámara.</p>
       <p>El acabado se inspira en las <a href={sources.tests.url} target="_blank" rel="noreferrer">fotografías de integración</a> y el <a href="https://www.youtube.com/watch?v=vRyZwdpsaHM&t=30s" target="_blank" rel="noreferrer">ensayo TEPREL-C de 120 segundos</a> de PLD Space. La rotulación, la expansión del escape en altura y la llama en vacío son interpretaciones visuales.</p>
+      <h3>Separación y despliegue</h3>
+      <p>PLD Space documenta los <a href={sources.tests.url} target="_blank" rel="noreferrer">ensayos de separación y de la cofia en Teruel</a>. Los tiempos, los giros y la separación en dos mitades son ilustrativos.</p>
+      <p>El satélite es ficticio. La secuencia de estabilización y despliegue toma como referencias generales <a href="https://www.esa.int/esatv/Videos/2015/06/Solar_array_deployment" target="_blank" rel="noreferrer">Sentinel-2</a> y <a href="https://www.esa.int/Applications/Observing_the_Earth/Sentinel-1B_spreads_its_wings" target="_blank" rel="noreferrer">Sentinel-1B</a> de la ESA.</p>
       <h3>Kourou · Obras y diseño previsto</h3>
       <p>El <a href="https://www.youtube.com/watch?v=Z7H-mxDOEHg&t=946s" target="_blank" rel="noreferrer">vídeo de PLD Space (15:46)</a> y la <a href="https://www.pldspace.com/en/news/pld-space-increases-investment-in-its-launch-complex-at-the-guiana-space-centre-csg-to-35-million-euros.html" target="_blank" rel="noreferrer">fotografía aérea de las obras</a> orientan los caminos, el suelo y el límite del bosque.</p>
       <p>El mástil, la nave y los pórticos se inspiran en una <a href="https://cdn.futura-sciences.com/sources/images/CSG_Diamant_Miura5_PLDspace_01.jpg" target="_blank" rel="noreferrer">ilustración del proyecto</a>. La distribución, las dimensiones y la retirada del soporte al despegar son interpretaciones del simulador.</p>

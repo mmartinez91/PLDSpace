@@ -1,3 +1,5 @@
+import { events, ramp } from './orbitalEvents.js';
+export { ramp };
 // Escenario didáctico en el plano orbital. Unidades km, s.
 const radius = 6371;
 const target = 500;
@@ -12,11 +14,6 @@ export const chapters = [
   [540, 'Inserción', 'Corte del motor. La velocidad es tangente a la órbita circular de 500 km.'],
   [570, 'Carga útil', 'El satélite se libera y continúa en vuelo libre.'],
 ];
-
-export function ramp(x) {
-  const u = Math.max(0, Math.min(1, x));
-  return u*u*(3-2*u);
-}
 
 // Hermite altitude and its exact derivative, with prescribed radial speeds.
 const knots = [[0,0,0], [60,10,.39], [150,80,1.22], [300,290,1.45], [450,469,.69], [540,target,0]];
@@ -49,9 +46,7 @@ export function sample(seconds) {
     angle: angles[i]+(t-i)*((angles[i+1] ?? angles[i])-angles[i]),
     tilt: Math.atan2(tangent,radial),
     booster: t<150, vacuum: t>=158 && t<540,
-    gap: Math.max(0,t-153)*1.45 + .22*Math.max(0,t-158)**2,
-    shell: Math.max(0,t-188)*.95,
-    release: Math.max(0,t-570)*.32,
+    ...events(t),
     chapter: chapters.findLastIndex(([time]) => t>=time),
   };
 }

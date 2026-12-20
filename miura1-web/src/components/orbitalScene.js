@@ -1,5 +1,5 @@
 import {
-  Fog, PointLight, LatheGeometry, Vector2, Vector3, Scene, Group, Mesh, BoxGeometry, CylinderGeometry, MeshStandardMaterial,
+  Fog, PointLight, Vector3, Scene, Group, Mesh, BoxGeometry, CylinderGeometry, MeshStandardMaterial,
   AmbientLight, DirectionalLight, PerspectiveCamera,
   WebGLRenderer, DoubleSide,
 } from 'three';
@@ -10,6 +10,7 @@ import { orbitalEarth } from './orbitalEarth';
 import { kourou } from './kourou';
 import { framing } from '../utils/orbitalCamera';
 
+import { orbitalPayload } from './orbitalPayload';
 import { livery } from './miuraLivery';
 import { teprelVisual } from './teprelVisual';
 
@@ -94,31 +95,13 @@ export async function createVehicle(canvas, context, cancelled) {
     part(vehicle,new BoxGeometry(.065,7.3,.1),steel,4.1,sign*1.01);
     for(const y of [1.4,4.6,7.1]) part(vehicle,new BoxGeometry(.14,.11,.21),dark,y,sign*1.01);
   }
-  const satellite = group(vehicle,0,9.8);
-  part(satellite,new BoxGeometry(1.16,1.8,1.16),0xe5a947,0);
-  tube(satellite,1,.26,.45,white);
-  const halves = [];
-  const wings = [];
-  for (const sign of [-1,1]) {
-    const wing = group(satellite,.62*sign,0);
-    for (let i=0;i<5;i++) {
-      part(wing,new BoxGeometry(.57,1.27,.06),0x255eac,0,sign*(.31+i*.6));
-    }
-    wings.push(wing);
-    const shell = group(vehicle,0,10);
-    const profile = [[1,-1.8],[1.25,-1.4],[1.25,1.2],[1.22,1.62],[1.12,2.05],
-      [.94,2.53],[.68,3.03],[.36,3.46],[.13,3.66],[0,3.7]];
-    const start = sign===1 ? 0 : Math.PI;
-    part(shell,new LatheGeometry(profile.map(p=>new Vector2(...p)),40,start,Math.PI),white,0);
-    part(shell,new CylinderGeometry(1.254,1.254,.075,40,1,true,start,Math.PI),steel,-1.35);
-    for(const z of [-1.25,1.25]) part(shell,new BoxGeometry(.018,2.6,.02),steel,-.1,.01*sign,z);
-    halves.push(shell);
-  }
+  const payload = orbitalPayload(vehicle,{group,part,tube});
   const pad = kourou(scene,maps.ground);
   const earth = orbitalEarth(scene,maps);
 
   return {
-    draw({t,altitude,angle,tilt,gap,shell,release,booster,vacuum},azimuth,overhead,engines) {
+    draw(state,azimuth,overhead,engines) {
+      const {t,altitude,angle,tilt,gap,booster,vacuum,boosterRoll,boosterDrift} = state;
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return;
       if (camera.userData.width !== w || camera.userData.height !== h) {
@@ -126,7 +109,7 @@ export async function createVehicle(canvas, context, cancelled) {
         camera.userData = {width:w, height:h};
       }
       camera.aspect = w/h;
-      const { distance, focus } = framing({ t,gap,release,tilt },camera.aspect);
+      const { distance, focus } = framing(state,camera.aspect);
       earth.update(t,altitude,angle,overhead);
       const pitch = Math.acos(6371/(6371+altitude))-.068;
       const elevation = Math.tan(.29+(pitch-.29)*ramp(t/28));
@@ -158,17 +141,10 @@ export async function createVehicle(canvas, context, cancelled) {
       vehicle.rotation.z = -tilt;
       const offset = -focus;
       vehicle.position.set(offset*Math.sin(tilt),offset*Math.cos(tilt),0);
-      first.position.y = -11-gap;
-      first.rotation.z = .012*gap;
+      first.position.set(boosterDrift,-11-gap,0);
+      first.rotation.set(boosterRoll*.32,boosterRoll*.6,boosterRoll);
       first.visible = gap<100;
-      halves.forEach((half,i) => {
-        const sign = i?1:-1;
-        half.position.set(sign*shell,10-.08*shell**2,0);
-        half.rotation.z = -sign*shell*.13;
-        half.visible = shell<40;
-        wings[i].scale.x = ramp((t-580)/16);
-      });
-      satellite.position.y = 9.8+release;
+      payload.update(state);
       const power = booster ? ramp(t/.65)*(1-ramp((t-149)/1)) :
         vacuum ? ramp((t-158)/1.5)*(1-ramp(t-539)) : 0;
       glow.position.y = booster ? -22.6 : -1.8;
@@ -183,6 +159,7 @@ export async function createVehicle(canvas, context, cancelled) {
         node.material?.dispose();
       });
       maps.dispose();
+      payload.dispose();
       earth.dispose();
       pad.dispose();
       upperPaint.dispose();

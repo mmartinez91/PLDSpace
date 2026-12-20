@@ -41,3 +41,12 @@
 .orbital .map-credit{position:absolute;z-index:1;right:3%;bottom:5%;font-size:10px;color:#f5f8ff;background:#031222c9;border-radius:4px}
 @media(max-width:800px){.orbital .map-credit{bottom:51px;right:2%;font-size:9px;padding:4px}}
 @media(max-width:370px){.five-view button{padding:6px 5px;font-size:11px}}
+.orbital select[aria-label="Repetir maniobra"]{width:106px}
+@media(max-width:520px){
+ .orbital footer div{gap:5px;font-size:12px}
+ .orbital footer div button{padding:7px 3px}
+ .orbital output{font-size:16px}
+ .orbital select{padding:5px 2px}
+ .orbital select[aria-label="Repetir maniobra"]{width:90px}
+}
+@media(max-width:350px){.orbital footer div{flex-wrap:wrap}}

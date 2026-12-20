@@ -48,3 +48,31 @@ test('camera tracks the stack, upper stage and satellite without jumps', async (
     }
   }
 });
+
+test('the booster clears the bell before rotating and the fairing clears the adapter',()=>{
+  for (let n=0;n<1200;n++) {
+    const booster = sample(153+n/100);
+    if (booster.gap<=1.05) {
+      assert.equal(booster.boosterRoll,0);
+      assert.equal(booster.boosterDrift,0);
+    }
+    const {shell,shellHeight,shellAngle} = sample(188+n/100);
+    const innerEdge = shell-1.8*Math.sin(shellAngle);
+    assert.ok(shellHeight>=0 || innerEdge>1);
+  }
+});
+
+test('folded payload drifts clear, stabilises and unfolds in order on every seek',()=>{
+  const deployed = sample(604);
+  assert.equal(deployed.shoulder,0);
+  assert.equal(deployed.elbow,0);
+  assert.equal(deployed.panelTurn,1.28);
+  assert.equal(sample(580).shoulder,Math.PI/2);
+  assert.ok(sample(580).release>3);
+  assert.equal(sample(580).attitude,deployed.attitude);
+  assert.equal(sample(587).elbow,-Math.PI);
+  assert.equal(sample(587).shoulder,0);
+  assert.equal(sample(596).panelTurn,0);
+  assert.equal(sample(570).release,0);
+  assert.deepEqual(sample(604),deployed);
+});

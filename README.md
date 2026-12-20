@@ -89,3 +89,14 @@ y el [ensayo de calificación del TEPREL-C](https://www.youtube.com/watch?v=vRyZ
 sirvieron como referencias visuales. Los materiales, la rotulación y el escape se
 generan en el navegador. El ensayo corresponde a un motor en banco. La apariencia
 del conjunto en vuelo y del escape en vacío es ilustrativa.
+
+### MIURA 5 · Maniobras
+
+El menú **Maniobras** reproduce la separación, la apertura de la cofia, la liberación
+del satélite o el despliegue solar desde unos segundos antes, a la velocidad elegida.
+[PLD Space documenta las campañas de ensayo de separación y cofia](https://www.pldspace.com/news/pld-space-inicia-fase-ensayos-miura5-nivel-sistema-con-tres-vehiculos-fabricados-y-nuevas-capacidades-industriales.html).
+Los tiempos y movimientos relativos son supuestos de animación. El satélite ficticio
+se estabiliza y extiende dos alas articuladas. Las referencias de secuencia son
+[Sentinel-2](https://www.esa.int/esatv/Videos/2015/06/Solar_array_deployment)
+y [Sentinel-1B](https://www.esa.int/Applications/Observing_the_Earth/Sentinel-1B_spreads_its_wings)
+de la ESA, sin vinculación con la carga de MIURA 5.

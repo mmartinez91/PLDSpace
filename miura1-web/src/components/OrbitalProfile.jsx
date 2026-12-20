@@ -6,7 +6,8 @@ export default function OrbitalProfile({ state }) {
   const { t, tilt, gap, shell, release, booster, vacuum } = state;
   const { focus, distance } = framing(state,1);
   const size = distance*2*Math.tan(16*Math.PI/180);
-  const wings = 3*ramp((t-580)/16);
+  const { shoulder, elbow, shellHeight, shellAngle, boosterDrift, boosterRoll, attitude } = state;
+  const degrees = 180/Math.PI;
   return <svg className="profile-five" aria-label="Perfil de MIURA 5" viewBox={[-size/2,-size/2,size,size].join(' ')}>
     <defs>
       <linearGradient id="skin">
@@ -31,7 +32,7 @@ export default function OrbitalProfile({ state }) {
       </g>
     </g>}
     <g transform={`rotate(${tilt*180/Math.PI}) translate(0 ${focus})`} fill="url(#skin)">
-      <g transform={`translate(0 ${gap}) rotate(${-gap*.68} 0 11)`}>
+      <g transform={`translate(${boosterDrift} ${gap}) rotate(${-boosterRoll*degrees} 0 11)`}>
         <rect x="-1" width="2" height="21.5"/>
         <rect x="-1" width="2" height="2" fill="#192737"/>
         <rect x="-1" y="2" width="2" height=".25" fill="#ef702c"/>
@@ -47,11 +48,15 @@ export default function OrbitalProfile({ state }) {
       <rect x="-1" y="-7.9" width="2" height=".32" fill="#ef702c"/>
       {gap>0 && <path d="M-.3 0H.3L.67 1H-.67Z" fill="#75889a"/>}
       {vacuum && <path transform={`translate(0 1) scale(1 ${ramp((t-158)/1.5)*(1-ramp(t-539))})`} d="M-.67 0H.67L3 10H-3Z" fill="url(#vacuum-jet)"/>}
-      <g transform={`translate(0 ${-9.8-release})`}>
-        <rect x={-wings-.6} y="-.6" width={2*wings+1.2} height="1.2" fill="#346ba7"/>
-        <rect x="-.6" y="-.9" width="1.2" height="1.8" fill="#e1a84f"/>
+      <path d="M-.87 -8.2H.87L.48 -8.9H-.48Z" fill="#80909e"/>
+      <g transform={`translate(0 ${-9.8-release}) rotate(${-attitude*degrees})`}>
+        <rect x="-.58" y="-.9" width="1.16" height="1.8" fill="#e1a84f"/>
+        {[-1,1].map(sign=><g key={sign} transform={`scale(${sign} 1) translate(.66 .73) rotate(${-shoulder*degrees})`} fill="#346ba7" stroke="#bad6ff" strokeWidth=".025">
+          <rect x=".02" y="-.05" width="1.42" height=".1"/>
+          <rect transform={`translate(1.46 .055) rotate(${-elbow*degrees}) translate(0 -.055)`} x=".02" y="-.05" width="1.42" height=".1"/>
+        </g>)}
       </g>
-      {[-1,1].map(sign=><path key={sign} transform={`scale(${sign} 1) translate(${shell} ${.08*shell**2}) rotate(${shell*7} 0 -10)`}
+      {[-1,1].map(sign=><path key={sign} transform={`scale(${sign} 1) translate(${shell} ${-shellHeight}) rotate(${shellAngle*degrees} 0 -10)`}
         d="M0 -8.2H1.2V-11Q1.2 -12.6 0 -13.7Z"/>)}
     </g>
   </svg>;

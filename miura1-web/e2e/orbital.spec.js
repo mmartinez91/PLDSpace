@@ -131,3 +131,16 @@ test('engine camera switches stages without changing playback time on mobile',as
   expect(await page.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('replay starts before release and keeps the selected speed',async ({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.goto('./#vuelo-5?t=604');
+  await page.getByRole('button',{name:'Órbita'}).click();
+  await page.getByLabel('Ritmo').selectOption('0.25');
+  await page.getByLabel('Repetir maniobra').selectOption({label:'Liberación del satélite'});
+  await page.getByText('Pausar').click();
+  await expect(page.getByLabel('Ritmo')).toHaveValue('0.25');
+  await expect(page.locator('output')).toHaveText(/T\+09:2[89]/);
+  await expect(page.locator('canvas')).toBeVisible();
+  expect(await page.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+});
