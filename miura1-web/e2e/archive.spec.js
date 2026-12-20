@@ -44,7 +44,7 @@ test('the flight simulator can be reopened from the archive and via shared links
   await page.goto('./');
   await page.getByText('Revivir MIURA 1').click();
   await expect(page.getByRole('slider')).toHaveValue('-10');
-  await page.getByLabel('Volver a Órbita').click();
+  await page.getByLabel('Volver a PLD Space en foco').click();
   await expect(page.locator('h1')).toHaveText('MIURA 5');
   await page.goto('./#t=220');
   await expect(page.getByRole('slider')).toHaveValue('220');

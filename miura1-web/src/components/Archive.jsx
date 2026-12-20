@@ -116,25 +116,25 @@ export default function Archive({ route }) {
   const records = ['cronologia', 'fuentes'].includes(route);
   return <div className="archive">
     <header className="archive-header orbit-inner">
-      <a className="orbit-logo" href="#inicio" aria-label="Órbita · Inicio">
+      <a className="orbit-logo" href="#inicio" aria-label="PLD Space en foco · Inicio">
         <svg viewBox="0 0 48 48" width="43" height="43" aria-hidden="true">
           <circle cx="24" cy="24" r="15" stroke="currentColor" strokeWidth="3" fill="none"/>
           <ellipse cx="24" cy="24" rx="26" ry="7" stroke="#ffa463" strokeWidth="2.5" transform="rotate(-36 24 24)" fill="none"/>
           <circle cx="42" cy="10" r="3" fill="#ffa463"/>
-        </svg>ÓRBITA
+        </svg><span>PLD Space <em>en foco</em><small>Manuel Martínez · Proyingel</small></span>
       </a>
       <nav aria-label="Archivo">
         {[['inicio','Inicio'],['proyectos','Proyectos'],['cronologia','Cronología'],['fuentes','Fuentes']].map(([key,title]) =>
           <a key={key} href={'#'+key} aria-current={(project?'proyectos':route)===key?'page':undefined}>{title}</a>)}
       </nav>
-      <span className="fan-label">PLD SPACE <b>/</b> WEB FAN</span>
+      <span className="fan-label">WEB FAN<span> <b>/</b> INDEPENDIENTE</span></span>
     </header>
     <main>
       {project ? <Project project={project}/> : records ? <Records timeline={route==='cronologia'}/> :
         <>{route !== 'proyectos' && <Hero/>}<Catalog/></>}
     </main>
     <footer className="orbit-inner">
-      <span>Proyecto fan de <a href="https://proyingel.es/">Proyingel</a> · Sin afiliación con PLD Space</span>
+      <span>Proyecto fan de Manuel Martínez · <a href="https://proyingel.es/">Proyingel</a> · Sin afiliación con PLD Space</span>
       <a href="#fuentes">Revisión de fuentes · {reviewed} ↗</a>
     </footer>
   </div>;

@@ -10,7 +10,7 @@ test('inspect the orbital flight in both directions', async ({page})=>{
   await page.waitForFunction(()=>document.querySelector('canvas')?.width>300);
   await page.getByText('Separación',{exact:true}).click();
   await expect(page.locator('output')).toHaveText('T+02:37');
-  await page.getByText('Reproducir').click();
+  await page.getByRole('button',{name:/Reproducir/}).click();
   await expect(page.locator('output')).not.toHaveText('T+02:37');
   await page.getByText('Pausar').click();
   await page.getByRole('button',{name:'Inserción'}).click();
@@ -195,5 +195,32 @@ test('onboard cameras and tracking switch stages at the same instant',async ({pa
   await page.getByText('Separación',{exact:true}).click();
   await camera.selectOption('aft2');
   await expect.poll(async()=>upper.equals(await page.locator('canvas').screenshot())).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('cinema plays through separation and restores a single view when rewound',async ({page})=>{
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('console',message=>{if(message.type()==='error') errors.push(message.text());});
+  await page.setViewportSize({width:360,height:800});
+  await page.goto('./#vuelo-5?cam=cine&t=152');
+  await page.waitForFunction(()=>document.querySelector('canvas')?.width>300);
+  const preview = page.locator('.cine-preview');
+  await expect(preview).toHaveCount(0);
+  await page.getByLabel('Ritmo').selectOption('5');
+  await page.getByRole('button',{name:/Reproducir/}).click();
+  await expect(preview).toContainText('E1');
+  await expect(preview).toContainText('E2');
+  await expect(page.locator('article')).toContainText('E2 · ASCENSO · POPA');
+  await page.getByText('Pausar').click();
+  await page.getByRole('button',{name:'Despegue'}).click();
+  await expect(preview).toHaveCount(0);
+  await page.getByRole('button',{name:'Inserción'}).click();
+  await expect(preview).toContainText('E1');
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await page.getByRole('button',{name:'Vehículo 3D'}).click();
+  await expect(preview).toHaveCount(0);
+  await expect(page.locator('output')).toHaveText('T+09:00');
+  expect(await page.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   expect(errors).toEqual([]);
 });

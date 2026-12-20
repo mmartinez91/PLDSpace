@@ -186,3 +186,9 @@ body:has(.app) { overflow: hidden; }
 @media(min-width: 761px) {
   .hero-visual .vehicle-art { mask-image: none; }
 }
+.orbit-logo { letter-spacing: -.025em; white-space: nowrap; line-height: 1.15; }
+.orbit-logo em { font-weight: 400; color: #ffa463; }
+.orbit-logo small { display: block; font: 10px monospace; letter-spacing: .035em; color: #b9c9d6; margin-top: 5px; }
+@media(max-width: 520px) {
+  .archive-header .fan-label span { display: none; }
+}

@@ -121,3 +121,14 @@ test('tracking holds the second stage after release and camera arcs are reversib
     }
   }
 });
+
+test('cinema switches at mission events and keeps the companion feed after separation',async ()=>{
+  const { cinemaShot } = await import('../src/utils/cinema.js');
+  assert.equal(cinemaShot(152.99).dual,false);
+  for(let t=153;t<=720;t++) assert.equal(cinemaShot(t).dual,true);
+  for(const [t,stage,view] of [[157,1,'forward'],[161,2,'aft'],[192,2,'vehicle'],
+    [428,1,'vehicle'],[540,2,'track'],[552,1,'vehicle'],[580,2,'forward'],[611,1,'vehicle'],[157,1,'forward']]){
+    assert.equal(cinemaShot(t).stage,stage);
+    assert.equal(cinemaShot(t).view,view);
+  }
+});

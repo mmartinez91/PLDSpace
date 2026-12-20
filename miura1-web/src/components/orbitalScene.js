@@ -102,7 +102,14 @@ export async function createVehicle(canvas, context, cancelled) {
   const recovery = boosterRecovery(scene,first,{group,part});
 
   return {
-    draw(state,azimuth,view,firstStage) {
+    draw(state,azimuth,view,firstStage,secondary) {
+      this.renderView(state,azimuth,view,firstStage,false);
+      if (secondary) {
+        const companion = firstStage ? 'track' : state.t<156 ? 'forward' : 'vehicle';
+        this.renderView(secondary,azimuth,companion,!firstStage,true);
+      }
+    },
+    renderView(state,azimuth,view,firstStage,inset) {
       const overhead = view==='satellite', engines = view==='engines';
       const aboard = view==='forward' || view==='aft';
       camera.fov = aboard ? 72 : 32;
@@ -113,7 +120,16 @@ export async function createVehicle(canvas, context, cancelled) {
         renderer.setSize(w,h,false);
         camera.userData = {width:w, height:h};
       }
-      camera.aspect = w/h;
+      // Reuse the renderer, maps and geometry for both synchronized views.
+      const narrow = matchMedia('(max-width:800px)').matches;
+      const width = inset ? w*(narrow ? .38 : .265) : w;
+      const height = inset ? h*(narrow ? .25 : .30) : h;
+      const x = inset ? w*.97-width : 0;
+      const y = inset ? (narrow?h*.97-height:h*.15) : 0;
+      renderer.setViewport(x,y,width,height);
+      renderer.setScissorTest(inset);
+      if (inset) renderer.setScissor(x,y,width,height);
+      camera.aspect = width/height;
       const returning = state.recovery;
       const follow = returning ? ramp((t-153)/12) : 0;
       if(view==='vehicle' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

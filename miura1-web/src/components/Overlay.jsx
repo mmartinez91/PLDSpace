@@ -70,7 +70,7 @@ export default function Overlay({ failure }) {
   }
   return <div className="interface">
     <header className="site-header">
-      <a className="brand" href="#inicio" aria-label="Volver a Órbita"><span className="brand-symbol" aria-hidden="true">←</span><span>ÓRBITA<small>PROYECTOS</small></span></a>
+      <a className="brand" href="#inicio" aria-label="Volver a PLD Space en foco"><span className="brand-symbol" aria-hidden="true">←</span><span>PLD SPACE EN FOCO<small>PROYINGEL</small></span></a>
       <span className="header-mission">MIURA 1 <span>/</span> ARCHIVO DE VUELO</span>
       <button className="share-button" onClick={share}>Compartir <span aria-hidden="true">↗</span></button>
     </header>

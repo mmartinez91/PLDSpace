@@ -16,7 +16,8 @@ export default function Site() {
   const project = projects.find(p => p.id === hash);
   const route = (project || ['cronologia', 'fuentes', 'proyectos'].includes(hash)) ? hash : 'inicio';
   useEffect(() => {
-    document.title = orbital ? 'MIURA 5 · Simulador orbital' : flight ? 'MIURA 1 · Simulador de vuelo' : (project ? project.name + ' · ' : '') + 'Órbita · Proyectos de PLD Space';
+    const section = orbital ? 'MIURA 5 · Simulador orbital' : flight ? 'MIURA 1 · Simulador de vuelo' : project?.name;
+    document.title = [section, 'PLD Space en foco · Manuel Martínez | Proyingel'].filter(Boolean).join(' · ');
     window.scrollTo(0, 0);
   }, [orbital, flight, project, route]);
   if (orbital) return <Suspense fallback={<div className="loading-notice">Preparando el vuelo…</div>}><OrbitalFlight key={hash} /></Suspense>;

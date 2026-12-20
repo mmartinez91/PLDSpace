@@ -67,3 +67,11 @@
  ::view-transition-group(miura-camera){animation-duration:.46s;animation-timing-function:ease-in-out}
  ::view-transition-old(root),::view-transition-new(root){animation:none}
 }
+.cine-preview{position:absolute;right:3%;bottom:15%;width:26.5%;height:30%;pointer-events:none;outline:1px solid #ffc090aa;box-shadow:0 6px 24px #01081180;z-index:1}
+.cine-preview span{position:absolute;bottom:0;left:0;padding:5px 8px;background:#020c19de;color:#ffbf91;font:11px monospace}
+@media(max-width:800px){
+ .cine-preview{width:38%;height:25%;bottom:auto;top:3%}
+ .cine-preview span{font-size:9px;padding:3px;white-space:nowrap;top:100%;bottom:auto;left:auto;right:0}
+ .five-view button{padding:6px 5px;font-size:11px}
+ .five-view{padding:4px}
+}
