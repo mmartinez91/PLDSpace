@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { chapters, end, period, ramp, sample } from '../utils/orbitalFlight';
 import { eventCaption, replays } from '../utils/orbitalEvents';
 import { sources } from '../data/projects';
+import { recoveryAt, recoveryChapters } from '../utils/recovery';
+import RecoveryProfile from './RecoveryProfile';
 import OrbitalProfile from './OrbitalProfile';
 import '../orbital.css';
 
@@ -79,7 +81,10 @@ function Orbit({state}) {
 }
 
 export default function OrbitalFlight() {
-  const [time,setTime] = useState(()=>sample(Number(new URLSearchParams(location.hash.split('?')[1]).get('t'))).t);
+  const params = new URLSearchParams(location.hash.split('?')[1]);
+  const [returning,setReturning] = useState(params.get('view')==='recovery');
+  const start = returning ? 153 : 0;
+  const [time,setTime] = useState(()=>Math.max(start,sample(Number(params.get('t'))).t));
   const [playing,setPlaying] = useState(false);
   const [rate,setRate] = useState(2);
   const [fallback,setFallback] = useState(false);
@@ -88,7 +93,11 @@ export default function OrbitalFlight() {
   const engines = view==='engines';
   const orbit = view==='orbit';
   const dialog = useRef(null);
-  const state = sample(time);
+  const flight = sample(time);
+  const recovery = returning ? recoveryAt(time) : null;
+  const state = recovery ? {...flight,...recovery,recovery} : flight;
+  const steps = returning ? recoveryChapters : chapters;
+  const options = returning ? [[153,'Separación'],[385,'Reentrada'],[488,'Paracaídas'],[606,'Amerizaje'],[625,'Recuperación'],[664,'Izado']] : replays;
   const done = time>=end;
   useEffect(()=>{
     if (!playing || done) return;
@@ -107,36 +116,42 @@ export default function OrbitalFlight() {
     setPlaying(false);
     setTime(t);
   }
-  const [title,description] = eventCaption(time) ?? chapters[state.chapter].slice(1);
+  const [title,description] = recovery ? [recovery.title,recovery.description] : eventCaption(time) ?? chapters[state.chapter].slice(1);
   return <main className="orbital">
     <header><a href="#miura-5">← MIURA 5</a>
+      <button className="track-toggle" aria-pressed={returning} onClick={()=>{
+        setReturning(!returning);
+        setView('vehicle');
+        if (time<153) setTime(153);
+      }}>{returning?'Vuelo orbital':'Recuperación'}</button>
       <button onClick={()=>{setPlaying(false);dialog.current.showModal();}}>Fuentes y método ↗</button>
     </header>
     <section>
       {fallback && <div className="sky-five" style={{opacity:ramp(state.altitude/40),
         transform:'translate3d('+(-state.angle*12)+'%, '+(8-8*ramp(state.altitude/500))+'%, 0)'}}/>}
       <div className="vehicle-five">
-        {orbit ? <Orbit state={state}/> : fallback ? <OrbitalProfile state={state}/> : <Vehicle engines={engines} overhead={overhead} state={state} onFailure={setFallback}/>}
+        {orbit ? <Orbit state={state}/> : fallback ? (recovery ? <RecoveryProfile state={recovery}/> : <OrbitalProfile state={state}/>) : <Vehicle engines={engines} overhead={overhead} state={state} onFailure={setFallback}/>}
       </div>
       {overhead && !orbit && !fallback && <span className="map-pin" aria-label="Posición simulada en superficie"/>}
-      <article><small>SIMULACIÓN FAN · TIEMPOS ESTIMADOS</small>
+      <article><small>{returning?'ETAPA 1 · RETORNO ILUSTRATIVO':'SIMULACIÓN FAN · TIEMPOS ESTIMADOS'}</small>
         <h2>{title}</h2>
         <p>{description}</p>
       </article>
       <aside><small>ALTITUD</small>{state.altitude.toFixed(1)} km
-        <small>VELOCIDAD</small>{state.speed.toFixed(3)} km/s</aside>
+        {recovery ? <><small>VELOCIDAD VERTICAL</small>{(1000*recovery.radial).toFixed(0)} m/s</> :
+          <><small>VELOCIDAD</small>{state.speed.toFixed(3)} km/s</>}</aside>
       {!orbit && !fallback && <button className="map-credit" onClick={()=>{setPlaying(false);dialog.current.showModal();}}>
         NASA · EOX · Copernicus ↗
       </button>}
-      <div className="five-view">
+      {!returning && <div className="five-view">
         <button aria-pressed={view==='vehicle' || (fallback && !orbit)} onClick={()=>setView('vehicle')}>{fallback?'Vista 2D · Sin WebGL':'Vehículo 3D'}</button>
         {!fallback && <button aria-pressed={engines} onClick={()=>setView('engines')}>Motores</button>}
         {!fallback && <button aria-pressed={overhead} onClick={()=>setView('satellite')}>Satélite</button>}
         <button aria-pressed={orbit} onClick={()=>setView('orbit')}>Órbita</button>
-      </div>
+      </div>}
     </section>
     <footer>
-      <div><button onClick={()=>{if(done) setTime(0);setPlaying(done || !playing);}}>
+      <div><button onClick={()=>{if(done) setTime(start);setPlaying(done || !playing);}}>
         {done?'↻ Repetir':playing?'Ⅱ Pausar':'▶ Reproducir'}</button>
         <select aria-label="Ritmo" value={rate} onChange={e=>setRate(Number(e.target.value))}>
           {[.25,1,2,5,10,20].map(v=><option key={v} value={v}>{v}×</option>)}
@@ -147,19 +162,22 @@ export default function OrbitalFlight() {
           setPlaying(true);
         }}>
           <option value="" disabled>Maniobras</option>
-          {replays.map(([start,name])=><option key={start} value={start}>{name}</option>)}
+          {options.map(([start,name])=><option key={start} value={start}>{name}</option>)}
         </select>
         <output>T+{String(Math.floor(time/60)).padStart(2,'0')}:{String(Math.floor(time%60)).padStart(2,'0')}</output>
       </div>
-      <input type="range" min="0" max={end} step=".1" value={time} aria-label="Tiempo de vuelo" onChange={e=>seek(Number(e.target.value))}/>
-      <nav>{chapters.map(([t,label],i)=><button key={t} aria-current={state.chapter===i?'step':undefined}
-        onClick={()=>seek(t+([1,3,5].includes(i)?4:0))}>{label}</button>)}</nav>
+      <input type="range" min={start} max={end} step=".1" value={time} aria-label="Tiempo de vuelo" onChange={e=>seek(Number(e.target.value))}/>
+      <nav>{steps.map(([t,label],i)=><button key={t} aria-current={state.chapter===i?'step':undefined}
+        onClick={()=>seek(returning ? [153,275,428,545,611,686][i] : t+([1,3,5].includes(i)?4:0))}>{label}</button>)}</nav>
     </footer>
     <dialog ref={dialog} className="sources-dialog">
       <button className="dialog-close" aria-label="Cerrar" onClick={()=>dialog.current.close()}>×</button>
       <h2>Un vuelo posible</h2>
       <p>PLD Space publica la altura de 35,7 m, el diámetro de 2 m, los cinco TEPREL-C y el motor de vacío. El modelo 3D es propio. La torre, los depósitos y la vegetación son una interpretación del <a href="https://www.pldspace.com/en/news/pld-space-the-first-private-european-company-to-sign-the-development-contract-of-its-launch-complex-at-elm-diamant-in-csg.html" target="_blank" rel="noreferrer">complejo ELM-Diamant en Kourou</a>.</p>
       <p>Arrastra en horizontal para girar. Satélite muestra el punto bajo el vehículo a escala variable, sin las nubes simuladas. El rumbo hacia el este es ilustrativo. La vegetación y las instalaciones son recreaciones. Las imágenes son históricas.</p>
+      <h3>Recuperación · Escenario alternativo</h3>
+      <p>En el <a href="https://www.pldspace.com/en/news/successful-drop-test-of-the-demonstrator-of-the-first-stage-of-miura-5.html" target="_blank" rel="noreferrer">ensayo de 2019</a>, un helicóptero soltó un demostrador desde 5 km. Se desplegaron tres paracaídas y el demostrador amerizó a unos 10 m/s. La <a href="https://www.esa.int/ESA_Multimedia/Videos/2019/04/Reusability_Drop_test_of_microlauncher_s_demonstration_first_stage" target="_blank" rel="noreferrer">ESA documenta la intervención de buzos y el izado al remolcador</a>.</p>
+      <p>La simulación extrapola ese ensayo a un vuelo ficticio. La reentrada, las velas, la flotación y los tiempos son ilustrativos. Se abrevia la operación marítima y se omite el trabajo subacuático. PLD Space ha <a href="https://www.pldspace.com/news/pld-space-completa-proyecto-flpp-lpsr2-esa-avanzar-recuperacion-primera-etapa-miura5.html" target="_blank" rel="noreferrer">estudiado otras opciones de retorno</a>.</p>
       <h3>Vehículo y combustión</h3>
       <p>La vista Motores sigue las cinco toberas de la primera etapa y pasa al motor de vacío tras la separación. Arrastra para girar la cámara.</p>
       <p>El acabado se inspira en las <a href={sources.tests.url} target="_blank" rel="noreferrer">fotografías de integración</a> y el <a href="https://www.youtube.com/watch?v=vRyZwdpsaHM&t=30s" target="_blank" rel="noreferrer">ensayo TEPREL-C de 120 segundos</a> de PLD Space. La rotulación, la expansión del escape en altura y la llama en vacío son interpretaciones visuales.</p>

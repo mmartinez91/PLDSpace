@@ -50,3 +50,8 @@
  .orbital select[aria-label="Repetir maniobra"]{width:90px}
 }
 @media(max-width:350px){.orbital footer div{flex-wrap:wrap}}
+.orbital .track-toggle{border:1px solid #ffa46699;border-radius:4px;color:var(--accent)}
+@media(max-width:480px){
+ .orbital header,.orbital header button{font-size:11px}
+ .orbital header button{padding:7px 4px}
+}

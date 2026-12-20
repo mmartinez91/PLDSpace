@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { recoveryAt } from '../src/utils/recovery.js';
 import { end, period, sample } from '../src/utils/orbitalFlight.js';
 
 test('MECO, staging, vacuum ignition, fairing, SECO and payload stay ordered on seek', () => {
@@ -75,4 +76,25 @@ test('folded payload drifts clear, stabilises and unfolds in order on every seek
   assert.equal(sample(596).panelTurn,0);
   assert.equal(sample(570).release,0);
   assert.deepEqual(sample(604),deployed);
+});
+
+test('return shares separation and descends continuously to Atlantic contact',()=>{
+  assert.equal(recoveryAt(153).altitude,sample(153).altitude);
+  for(let t=276;t<=610;t++){
+    const state = recoveryAt(t);
+    assert.ok(state.altitude>=0 && state.altitude<recoveryAt(t-1).altitude);
+  }
+  assert.ok(Math.abs(recoveryAt(609).radial+.01)<1e-8);
+  assert.equal(recoveryAt(610).altitude,0);
+});
+
+test('three parachutes, splashdown and lift are reversible on seek',()=>{
+  const deployed = recoveryAt(545);
+  assert.deepEqual(recoveryAt(495).canopies,[1,0,0]);
+  assert.deepEqual(recoveryAt(510).canopies,[0,1,0]);
+  assert.deepEqual(deployed.canopies,[0,0,1]);
+  assert.deepEqual(recoveryAt(620).canopies,[0,0,0]);
+  assert.equal(recoveryAt(687).sling,1);
+  assert.equal(recoveryAt(720).settle,1);
+  assert.deepEqual(recoveryAt(545),deployed);
 });

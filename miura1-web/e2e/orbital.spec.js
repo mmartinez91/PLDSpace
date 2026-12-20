@@ -144,3 +144,30 @@ test('replay starts before release and keeps the selected speed',async ({page})=
   await expect(page.locator('canvas')).toBeVisible();
   expect(await page.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
 });
+
+for(const mobile of [false,true]) test('return and orbital views share time '+(mobile?'2D':'3D'),async ({page})=>{
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('console',message=>{if(message.type()==='error') errors.push(message.text());});
+  if(mobile){
+    await page.setViewportSize({width:390,height:800});
+    await page.addInitScript(()=>{
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(type,...args){
+        return type==='webgl2'?null:get.call(this,type,...args);
+      };
+    });
+  }
+  await page.goto('./#vuelo-5?view=recovery&t=545');
+  await expect(page.locator(mobile?'svg.profile-five':'canvas')).toBeVisible();
+  await expect(page.locator('article')).toContainText('Paracaídas principal');
+  await page.locator('.track-toggle').click();
+  await expect(page.locator('output')).toHaveText('T+09:05');
+  await page.locator('.track-toggle').click();
+  await page.locator('nav').getByText('Recuperación').click();
+  await expect(page.locator('article')).toContainText('grúa');
+  await page.locator('nav').getByText('Reentrada').click();
+  await expect(page.locator('output')).toHaveText('T+07:08');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});

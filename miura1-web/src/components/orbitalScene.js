@@ -7,6 +7,7 @@ import { ramp } from '../utils/orbitalFlight';
 
 import { satelliteMaps } from './satelliteMaps';
 import { orbitalEarth } from './orbitalEarth';
+import { boosterRecovery } from './boosterRecovery';
 import { kourou } from './kourou';
 import { framing } from '../utils/orbitalCamera';
 
@@ -98,6 +99,7 @@ export async function createVehicle(canvas, context, cancelled) {
   const payload = orbitalPayload(vehicle,{group,part,tube});
   const pad = kourou(scene,maps.ground);
   const earth = orbitalEarth(scene,maps);
+  const recovery = boosterRecovery(scene,first,{group,part});
 
   return {
     draw(state,azimuth,overhead,engines) {
@@ -109,10 +111,14 @@ export async function createVehicle(canvas, context, cancelled) {
         camera.userData = {width:w, height:h};
       }
       camera.aspect = w/h;
-      const { distance, focus } = framing(state,camera.aspect);
+      const returning = state.recovery;
+      const follow = returning ? ramp((t-153)/12) : 0;
+      const frame = framing(state,camera.aspect);
+      const distance = frame.distance*(1-follow)+62*follow/Math.min(1,camera.aspect);
+      const focus = frame.focus*(1-follow)+(-11-gap)*follow;
       earth.update(t,altitude,angle,overhead);
       const pitch = Math.acos(6371/(6371+altitude))-.068;
-      const elevation = Math.tan(.29+(pitch-.29)*ramp(t/28));
+      const elevation = Math.tan(.29+(pitch-.29)*ramp(t/28))*(1-follow)+.07*follow;
       camera.position.set(distance*Math.sin(azimuth),distance*elevation,distance*Math.cos(azimuth));
       camera.up.set(0,1,0);
       if (overhead) {
@@ -135,14 +141,15 @@ export async function createVehicle(canvas, context, cancelled) {
       }
       camera.updateProjectionMatrix();
       renderer.shadowMap.enabled = !overhead && altitude<.22;
-      pad.update(t,altitude,overhead);
+      pad.update(t,altitude,overhead || !!returning);
       scene.fog.near = distance+12;
       scene.fog.far = distance+205;
       vehicle.rotation.z = -tilt;
       const offset = -focus;
       vehicle.position.set(offset*Math.sin(tilt),offset*Math.cos(tilt),0);
-      first.position.set(boosterDrift,-11-gap,0);
-      first.rotation.set(boosterRoll*.32,boosterRoll*.6,boosterRoll);
+      first.position.set(boosterDrift*(1-follow),-11-gap,0);
+      const roll = boosterRoll*(1-follow);
+      first.rotation.set(roll*.32,roll*.6,roll+follow*(tilt-(returning?.pitch ?? tilt)));
       first.visible = gap<100;
       payload.update(state);
       const power = booster ? ramp(t/.65)*(1-ramp((t-149)/1)) :
@@ -150,6 +157,7 @@ export async function createVehicle(canvas, context, cancelled) {
       glow.position.y = booster ? -22.6 : -1.8;
       glow.intensity = power*(vacuum?2:6);
       for(const jet of jets) jet.draw(t,altitude,(jet.upper?vacuum:booster)?power:0);
+      recovery(returning,vehicle,camera,azimuth);
       renderer.render(scene,camera);
     },
     dispose() {
