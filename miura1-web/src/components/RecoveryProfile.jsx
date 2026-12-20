@@ -24,10 +24,13 @@ export default function RecoveryProfile({state}) {
       <rect x="-1" y="-11" width="2" height="2" fill="#303941"/>
       <text transform="rotate(-90)" textAnchor="middle" y=".26" fontSize=".9" fill="#162435">MIURA 5</text>
       <path d="M-1.6 7L-1 11H1L1.6 7" fill="#ff812f" opacity={heat*.65}/>
+    </g>
+    {canopies.some(Boolean) && <path d={`M${-7*Math.sin(pitch)} ${7*Math.cos(pitch)}L0 -11L${7*Math.sin(pitch)} ${-7*Math.cos(pitch)}`} stroke="#364658" strokeWidth=".15" fill="none"/>}
+    <g>
       {canopies.map((amount,i)=>amount>0 && <g key={i} transform={`translate(0 -11) scale(${amount})`}>
         <path d={`M0 0L-${[2,4.7,10][i]} -${[10,14,20][i]}h${[4,9.4,20][i]}Z`} fill="none" stroke="#364658" strokeWidth=".14"/>
         <g transform={`translate(0 -${[10,14,20][i]}) scale(${[2,4.7,10][i]})`}>
-          <path d="M-1 0A1 .7 0 0 1 1 0Z" fill="#ff5927"/>
+          <path d="M-1 0A1 .7 0 0 1 1 0Z" fill="#526d92"/>
           <path d="M-.35 0A.35 .7 0 0 1 .35 0Z" fill="white"/>
         </g>
       </g>)}

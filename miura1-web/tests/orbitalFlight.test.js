@@ -98,3 +98,13 @@ test('three parachutes, splashdown and lift are reversible on seek',()=>{
   assert.equal(recoveryAt(720).settle,1);
   assert.deepEqual(recoveryAt(545),deployed);
 });
+
+test('main canopy levels the stage before broadside splashdown',()=>{
+  assert.ok(Math.abs(recoveryAt(530).pitch)<.1);
+  assert.equal(recoveryAt(550).pitch,Math.PI/2);
+  assert.ok(Math.abs(recoveryAt(610).height-1)<1e-6);
+  assert.equal(recoveryAt(657).approach,1);
+  for(let t=609;t<=625;t+=.05){
+    assert.ok(Math.abs(recoveryAt(t).height-recoveryAt(t-.05).height)<.51);
+  }
+});

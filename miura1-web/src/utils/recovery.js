@@ -7,7 +7,7 @@ export const recoveryChapters = [
   [275,'Apogeo','La etapa comienza a caer y cambia de orientación.'],
   [390,'Reentrada','La atmósfera frena la etapa. El resplandor es ilustrativo.'],
   [490,'Paracaídas','Tres aperturas sucesivas reducen el descenso.'],
-  [610,'Amerizaje','La etapa entra en el Atlántico y se tumba sobre el agua.'],
+  [610,'Amerizaje','La etapa toca el Atlántico y queda a flote.'],
   [627,'Recuperación','El remolcador se aproxima. La operación marítima se muestra acelerada.'],
 ];
 const separation = sample(153);
@@ -38,10 +38,11 @@ export function recoveryAt(seconds) {
   const tilt = separation.tilt*(1-ramp((t-165)/208)) +
     (.23*Math.sin((t-165)*.083)+.06)*ramp((t-165)/35)*(1-ramp((t-395)/90)) +
     swing*ramp((t-470)/30);
-  const pitch = tilt*(1-floating) + floating*(Math.PI/2+.026*Math.sin(wet*1.6)*(1-lift));
+  const level = ramp((t-531)/18);
+  const pitch = tilt*(1-level) + level*(Math.PI/2+.026*Math.sin(wet*1.6)*(1-lift));
   const bob = .18*Math.sin(wet*1.6)*ramp(wet/4);
-  const height = altitude*1000 + 11*Math.cos(tilt)*(1-floating) -
-    2.2*Math.sin(Math.min(1,wet/3)*Math.PI) + floating*(.16+bob) + lift*(6-3.1*settle);
+  const height = altitude*1000 + (1+10*Math.cos(pitch))*(1-floating) -
+    1.14*Math.sin(Math.min(1,wet/3)*Math.PI) + floating*(.16+bob) + lift*(6-3.1*settle);
   const canopies = [[490,499],[499,531],[531,610]].map(([start,stop])=>
     ramp((t-start)/4)*(1-ramp((t-stop)/(stop===610?6:3))));
   const chapter = recoveryChapters.findLastIndex(([start])=>start<=t);
