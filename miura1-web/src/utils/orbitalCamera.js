@@ -27,3 +27,19 @@ export function framing({ t, gap, release, tilt }, aspect) {
   const distance = (height*(1-close)+detail)/(2*Math.tan(16*Math.PI/180));
   return { focus, distance };
 }
+
+// Small, time-based dolly arcs avoid accumulating drift when seeking backwards.
+export function cameraArc(t) {
+  return .34*ramp(t/35)-.54*ramp((t-95)/55)+.42*ramp((t-155)/34)
+    -.38*ramp((t-220)/140)+.52*ramp((t-485)/80)-.36*ramp((t-576)/35);
+}
+
+export function stageFrame(state,aspect) {
+  const {t} = state;
+  const separate = ramp((t-151)/14);
+  const stack = framing({...state,t:Math.min(t,140),gap:0},aspect);
+  return {
+    focus:stack.focus*(1-separate)+4.8*separate,
+    distance:stack.distance*(1-separate)+37*separate/Math.min(1,aspect),
+  };
+}

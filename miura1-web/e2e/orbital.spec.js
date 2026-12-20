@@ -171,3 +171,29 @@ for(const mobile of [false,true]) test('return and orbital views share time '+(m
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('onboard cameras and tracking switch stages at the same instant',async ({page})=>{
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('console',message=>{if(message.type()==='error') errors.push(message.text());});
+  await page.setViewportSize({width:360,height:800});
+  await page.goto('./#vuelo-5?cam=aft&t=157');
+  await page.waitForFunction(()=>document.querySelector('canvas')?.width>300);
+  const camera = page.getByLabel('Cámara de vuelo');
+  await expect(camera).toHaveValue('aft2');
+  const upper = await page.locator('canvas').screenshot();
+  for(const mode of ['forward1','track2','track1','forward2']){
+    await camera.selectOption(mode);
+    await expect(camera).toHaveValue(mode);
+    await expect(page.locator('output')).toHaveText('T+02:37');
+    await expect(page.locator('article')).toContainText(mode.endsWith('1')?'ETAPA 1':'SIMULACIÓN FAN');
+    expect(await camera.evaluate(el=>el.getBoundingClientRect().right<=innerWidth)).toBe(true);
+  }
+  await page.getByText('Cofia',{exact:true}).click();
+  await expect(camera).toHaveValue('forward2');
+  expect(upper.equals(await page.locator('canvas').screenshot())).toBe(false);
+  await page.getByText('Separación',{exact:true}).click();
+  await camera.selectOption('aft2');
+  await expect.poll(async()=>upper.equals(await page.locator('canvas').screenshot())).toBe(true);
+  expect(errors).toEqual([]);
+});

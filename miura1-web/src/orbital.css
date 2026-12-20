@@ -55,3 +55,15 @@
  .orbital header,.orbital header button{font-size:11px}
  .orbital header button{padding:7px 4px}
 }
+.orbital .flight-camera{position:absolute;z-index:1;bottom:calc(5% + 50px);left:4%;background:#061322e8;border:1px solid #ffa46699;border-radius:6px;color:#ffb57d;padding:8px;font-size:13px}
+@media(max-width:1050px){
+ .orbital .flight-camera{bottom:52px;left:3%;transform:none;font-size:11px;padding:5px}
+}
+@media(min-width:801px) and (max-width:1050px){
+ .orbital .flight-camera{bottom:calc(5% + 50px);left:4%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .vehicle-five{view-transition-name:miura-camera}
+ ::view-transition-group(miura-camera){animation-duration:.46s;animation-timing-function:ease-in-out}
+ ::view-transition-old(root),::view-transition-new(root){animation:none}
+}

@@ -108,3 +108,16 @@ test('main canopy levels the stage before broadside splashdown',()=>{
     assert.ok(Math.abs(recoveryAt(t).height-recoveryAt(t-.05).height)<.51);
   }
 });
+
+test('tracking holds the second stage after release and camera arcs are reversible',async ()=>{
+  const {stageFrame,cameraArc} = await import('../src/utils/orbitalCamera.js');
+  for(const aspect of [.52,1.8]){
+    const at = t=>stageFrame(sample(t),aspect);
+    assert.deepEqual(at(540),at(720));
+    for(let i=1500;i<=1660;i++){
+      const t = i/10;
+      assert.ok(Math.abs(at(t).focus-at(t-.1).focus)<.12);
+      assert.ok(Math.abs(cameraArc(t)-cameraArc(t-.1))<.01);
+    }
+  }
+});

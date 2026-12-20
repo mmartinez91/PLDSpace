@@ -9,7 +9,7 @@ import { satelliteMaps } from './satelliteMaps';
 import { orbitalEarth } from './orbitalEarth';
 import { boosterRecovery } from './boosterRecovery';
 import { kourou } from './kourou';
-import { framing } from '../utils/orbitalCamera';
+import { framing, cameraArc, stageFrame } from '../utils/orbitalCamera';
 
 import { orbitalPayload } from './orbitalPayload';
 import { livery } from './miuraLivery';
@@ -102,7 +102,10 @@ export async function createVehicle(canvas, context, cancelled) {
   const recovery = boosterRecovery(scene,first,{group,part});
 
   return {
-    draw(state,azimuth,overhead,engines) {
+    draw(state,azimuth,view,firstStage) {
+      const overhead = view==='satellite', engines = view==='engines';
+      const aboard = view==='forward' || view==='aft';
+      camera.fov = aboard ? 72 : 32;
       const {t,altitude,angle,tilt,gap,booster,vacuum,boosterRoll,boosterDrift} = state;
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return;
@@ -113,7 +116,10 @@ export async function createVehicle(canvas, context, cancelled) {
       camera.aspect = w/h;
       const returning = state.recovery;
       const follow = returning ? ramp((t-153)/12) : 0;
-      const frame = framing(state,camera.aspect);
+      if(view==='vehicle' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        azimuth += cameraArc(t);
+      }
+      const frame = view==='track' && !firstStage ? stageFrame(state,camera.aspect) : framing(state,camera.aspect);
       const distance = frame.distance*(1-follow)+62*follow/Math.min(1,camera.aspect);
       const focus = frame.focus*(1-follow)+(-11-gap)*follow;
       earth.update(t,altitude,angle,overhead);
@@ -158,6 +164,23 @@ export async function createVehicle(canvas, context, cancelled) {
       glow.intensity = power*(vacuum?2:6);
       for(const jet of jets) jet.draw(t,altitude,(jet.upper?vacuum:booster)?power:0);
       recovery(returning,vehicle,camera,azimuth);
+      if (aboard) {
+        // Mount in stage coordinates so the lens follows roll, separation and recovery.
+        const carrier = firstStage ? first : vehicle;
+        const sign = view==='forward'?1:-1;
+        const y = firstStage ? (sign>0 ? 9.35 : -9) : (sign>0 ? 6.95 : 1.35);
+        // Keep the marine lens above the waterline as the booster floats.
+        const marine = returning ? ramp((t-550)/55) : 0;
+        const bearing = azimuth-marine*(Math.atan2(Math.sin(azimuth),Math.cos(azimuth))+1.35+first.rotation.y);
+        const radial = new Vector3(Math.sin(bearing),0,Math.cos(bearing));
+        const mount = radial.clone().multiplyScalar(1.94);
+        mount.y = y;
+        const aim = radial.clone().multiplyScalar(2.24);
+        aim.y = y+sign*9;
+        camera.position.copy(carrier.localToWorld(mount));
+        camera.up.copy(radial).transformDirection(carrier.matrixWorld);
+        camera.lookAt(carrier.localToWorld(aim));
+      }
       renderer.render(scene,camera);
     },
     dispose() {
