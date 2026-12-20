@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Vector3 } from 'three';
 import SuborbitalCinema from './SuborbitalCinema';
+import Splashdown from './Splashdown';
 import Rocket from './Rocket';
 import LocalTrajectory from './LocalTrajectory';
 import { mapPosition, MAP_SCALE } from '../utils/regionalMap';
@@ -21,7 +22,7 @@ const RegionalMap = lazy(() => import('./World/RegionalMap'));
 
 export default function Experience() {
   const selectedView = useMission(s => s.view);
-  const rocket = useRef(), ground = useRef(), splash = useRef();
+  const rocket = useRef(), ground = useRef();
   const local = useRef(), map = useRef(), controls = useRef();
   const lastView = useRef('');
   const invalidate = useThree(state => state.invalidate);
@@ -48,7 +49,6 @@ export default function Experience() {
     rocket.current.position.set(0, flight.y, 0);
     rocket.current.rotation.set(0, flight.yaw, flight.tilt);
     ground.current.position.set(-flight.track[0], 0, -flight.track[2]);
-    splash.current.visible = flight.finished;
     const cameraKey = view + ':' + inspect;
     const vehicleTarget = geographic && inspect && new Vector3(...mapPosition(flight.lat, flight.lon, flight.y + 9 * flight.parachute));
     if (lastView.current !== cameraKey) {
@@ -111,10 +111,7 @@ export default function Experience() {
       <group visible={selectedView !== 'cine'}><LocalTrajectory /></group>
       <Parachute />
       <Earth />
-      <group ref={splash} visible={false} position={[0, 0.06, 0]}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[2.5, 3, 64]} /><meshBasicMaterial color="#9ac3d6" transparent opacity={0.5} /></mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[5, 5.15, 64]} /><meshBasicMaterial color="#9ac3d6" transparent opacity={0.25} /></mesh>
-      </group>
+      <Splashdown />
     </group>
     <group ref={map} visible={false}><Suspense fallback={null}>{isGeographic(selectedView) && <RegionalMap />}</Suspense></group>
     {selectedView === 'cine' && <SuborbitalCinema rocket={rocket} />}

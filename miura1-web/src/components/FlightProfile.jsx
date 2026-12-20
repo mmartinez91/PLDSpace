@@ -45,7 +45,11 @@ export default function FlightProfile() {
     <polyline points={route} fill="none" stroke="#fc995f" strokeWidth="2" />
     <g transform={`translate(${x(flight)} ${y(flight)})`}>
       <circle r="23" fill="#ff954a" opacity=".14" />
-      {flight.parachute > 0 && <path transform={`scale(${flight.parachute})`} d="M-15 -25 A15 12 0 0 1 15 -25 H-15 L0 -10 L15 -25" fill="#ffb16e" stroke="#ffb16e" />}
+      {flight.parachute > 0 && <g transform={`translate(${-16*Math.sin(flight.tilt)} ${-16*Math.cos(flight.tilt)}) scale(${flight.parachute})`}>
+        <path d="M-12 -21 Q-10 -31 -6 -29 Q0 -33 6 -29 Q10 -31 12 -21Z" fill="#e1ddce"/>
+        <path d="M-12 -21L0 0L12 -21M-5 -21L0 0L5 -21" fill="none" stroke="#b9cddd" strokeWidth=".7"/>
+      </g>}
+      {flight.finished && <path d="M-19 3Q-15 -6 -10 3T0 3T10 3T20 3" fill="none" stroke="#92d7ed"/>}
       <g transform={`rotate(${-flight.tilt * 180 / Math.PI})`}>
         {flight.engineOn && <path fill="#fa933d" d="M-3 10 L0 21 L3 10Z" />}
         <path fill="#f3f6f7" d="M0 -16 Q4 -12 3 4 L7 11 L-7 11 L-3 4 Q-4 -12 0 -16" />

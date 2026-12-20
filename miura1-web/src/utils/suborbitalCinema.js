@@ -33,3 +33,6 @@ export function suborbitalShot(time) {
   const [, main, inset] = cuts.findLast(([start]) => time >= start) ?? cuts[0];
   return { main, inset };
 }
+
+// Clear the full width of the sea for the final broadside shot on phones.
+export const impactShot = time => time >= events.end-8;

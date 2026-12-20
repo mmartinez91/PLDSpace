@@ -53,7 +53,7 @@ hipótesis de animación. No se ha ajustado una serie de telemetría.
 - Se precalcula una tabla con el método del punto medio a 20 Hz. La interpolación
   cúbica entre muestras conserva sus velocidades y permite avanzar o retroceder
   sin depender de los fotogramas. El vuelo termina al tocar el agua con velocidad
-  descendente. No se simulan el impacto ni las operaciones posteriores.
+  descendente. Al llegar a 306 s, el reloj se detiene. Una animación breve de espuma y gotas ilustra el contacto sin añadir tiempo de vuelo.
 - El vehículo asciende en vertical durante los primeros 8 s. La velocidad
   horizontal aumenta hasta el corte, permanece constante hasta el apogeo y
   disminuye al descender. El giro balístico y la oscilación amortiguada bajo la
@@ -78,7 +78,11 @@ La ponencia A-11 de PLD Space (ESA 2024, p. 30) confirma la apertura del paraca�
 de frenado. La escena ahora representa apertura reversible desde T+285 s durante
 4 s, cúpula de 6 m y unión prescrita al morro. Tiempo, tamaño, arnés, forma y
 actitud son aproximaciones; no representan dinámica de tela ni cargas medidas.
-El final muestra contacto con el océano y termina; no afirma recuperación exitosa.
+La [fotografía y las declaraciones de Raúl Torres recogidas por Diario de Huelva](https://www.diariodehuelva.es/provincia/miura-pudo-recuperar-porque-hundio-mar-choque-lateral-amerizaje/20231011134641309675.html)
+orientan la apariencia de la vela clara y lobulada y el contacto lateral. La
+rotación de los últimos 12 segundos, los paneles de la vela y las olas son
+decisiones de animación. No se conoce la secuencia precisa del impacto. El
+vehículo no se recuperó y la escena termina sin escenificar el hundimiento.
 
 ## Datos y verificación
 

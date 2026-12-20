@@ -60,6 +60,13 @@ const fragmentShader = `
       float glint = pow(clamp(.38 + .23 * swell, 0., 1.), 5.);
       ocean += vec3(.044, .093, .13) * glint * (1. - smoothstep(60., 850., distanceToSea));
     }
+    if (shore<0. && elevation<0.) {
+      float detail = noise(p*vec2(.34,1.31)+seconds*.31);
+      float chop = noise(p*vec2(1.5,4.7)-seconds*.55+detail);
+      float sheen = pow(max(0.,dot(d,normalize(vec3(-.44,-.24,-.87)))),22.);
+      ocean += vec3(.024,.068,.107)*(.4+detail+chop*chop+sheen*chop*4.)*
+        (1.-smoothstep(55.,650.,distanceToSea));
+    }
     if (elevation<0. && shore>0.) {
       float brush = noise(land*.075)*.65+noise(land*.32)*.35;
       float sand = 1.-smoothstep(20.,75.,shore);
@@ -73,6 +80,13 @@ const fragmentShader = `
     }
     vec3 color = mix(ocean, sky, smoothstep(-.001, .001, elevation));
     color += vec3(.008, .028, .046) * haze;
+    // Broken cloud banks seen from above, fading at the horizon and below the layer.
+    if(h>3600. && d.y<-.01){
+      vec2 uv=(track+cameraPosition.xz+(h-3500.)/(-d.y)*d.xz)*.00023;
+      float bank=noise(uv)+.46*noise(uv*3.1)+.21*noise(uv*9.3)+.09*noise(uv*22.);
+      float cloud=smoothstep(.91,1.42,bank)*smoothstep(.01,.21,-d.y)*smoothstep(3600.,6400.,h);
+      color=mix(color,vec3(.09,.125,.17)*bank,cloud*.65);
+    }
     gl_FragColor = vec4(color, 1.);
     #include <colorspace_fragment>
   }

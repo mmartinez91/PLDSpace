@@ -21,8 +21,10 @@ export function cameraPose(flight, mobile = false, wide = false) {
   const reveal = smoothstep((flight.time - recovery + 6) / (6 + missionData.recovery.inflationSeconds));
   const ascent = smoothstep(flight.altitudeKm / missionData.apogeeKm);
   const base = mobile ? 34 : 25;
-  const distance = wide ? 105 : base + (60 - base) * reveal;
-  const targetY = flight.y + 9 * flight.parachute;
+  const approach = smoothstep((flight.time - missionData.duration + 9)/9);
+  const distance = wide ? 105 : base + (54 - base) * reveal - 17 * approach;
+  const takeUp = smoothstep((flight.time - recovery + .5)/2.3);
+  const targetY = flight.y + (9 - 3 * approach) * takeUp;
   return {
     position: [distance * (0.65 + 0.23 * ascent), targetY + (wide ? 45 : 6 - 4 * ascent), distance],
     target: [mobile ? 0 : -5, targetY, 0],

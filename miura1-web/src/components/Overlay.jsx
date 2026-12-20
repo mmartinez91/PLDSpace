@@ -24,8 +24,9 @@ function FlightChart() {
   </svg>;
 }
 function Altitude() {
-  const km = useMission(s => sampleFlight(s.time).altitudeKm.toFixed(1));
-  return <div className="altitude"><span>ALTITUD · ESTIMACIÓN VISUAL</span><strong>{km}<small>km</small></strong></div>;
+  const metres = useMission(s => Math.ceil(sampleFlight(s.time).altitudeM));
+  const low = metres < 1000;
+  return <div className="altitude"><span>ALTITUD · ESTIMACIÓN VISUAL</span><strong>{low ? metres : (metres/1000).toFixed(1)}<small>{low ? 'm' : 'km'}</small></strong></div>;
 }
 function SelectedInstant() {
   return useMission(s => formatTime(s.time));
@@ -114,7 +115,7 @@ export default function Overlay({ failure }) {
       <h3>Qué es aproximado</h3>
       <p>El modo cine combina dos perspectivas simuladas del mismo vehículo. Las cámaras y sus posiciones son ilustrativas.</p>
       <p>El paracaídas de frenado se abrió durante el vuelo según PLD Space (ponencia A-11, simposio ESA 2024). Aquí su despliegue a T+285 s, diámetro de 6 m y orientación son aproximaciones visuales. El recorrido de 40 km hacia el suroeste es un escenario nominal, no la localización medida del amerizaje. La posición de El Arenosillo es aproximada y el mapa conserva la curvatura terrestre esférica.</p>
-      <p>La curva de altitud, el instante de apogeo, la ignición, el corte de motor, la orientación, el recorrido horizontal y el entorno son decisiones de reconstrucción visual. No son telemetría medida ni una predicción física. No se escenifica una recuperación exitosa del vehículo.</p>
+      <p>La curva de altitud, el instante de apogeo, la ignición, el corte de motor, la orientación, el recorrido horizontal y el entorno son decisiones de reconstrucción visual. No son telemetría medida ni una predicción física. Se representa el impacto lateral descrito por Raúl Torres. El giro final y la espuma son ilustrativos. No se recrea el hundimiento.</p>
       <h3>Por qué no son 153 km</h3>
       <p>La guía de cargas útiles v1.3 incluida en el repositorio describe un ejemplo nominal de 153 km y 750 s (tabla 4-2, página 24). Ese perfil no corresponde al vuelo histórico de SN1.</p>
       <h3>Cartografía regional</h3><p>Base NASA Blue Marble y cobertura IGN de España con detalle progresivo de Huelva y El Arenosillo. PNOA máxima actualidad / mosaico Sentinel-2, CC BY 4.0, © Instituto Geográfico Nacional de España y organismos coproductores. Imágenes consultadas el 10 de septiembre de 2026; no corresponden necesariamente al día del lanzamiento ni representan relieve en 3D. <a href="https://www.ign.es/web/politica-datos" target="_blank" rel="noreferrer">Fuente y licencia IGN</a>.</p><h3>Fuentes primarias</h3>

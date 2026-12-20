@@ -83,3 +83,18 @@ test('camera framing stays continuous through canopy deployment in every local v
     }
   }
 });
+
+test('the drogue extends its lines before filling and ends in a lateral contact', async () => {
+  const { canopyPose } = await import('../src/utils/descentVisuals.js');
+  const start = missionData.animation.recovery;
+  const end = missionData.duration;
+  assert.equal(canopyPose(start).length,0);
+  assert.ok(canopyPose(start+1).length>8);
+  assert.ok(canopyPose(start+1).spread<.1);
+  assert.equal(canopyPose(start+4).spread,1);
+  const contact = sampleFlight(end);
+  assert.ok(Math.abs(noseOffset(contact.tilt,contact.yaw)[1])<1e-6);
+  assert.equal(contact.altitudeM,0);
+  assert.equal(sampleFlight(start-1).parachute,0);
+  assert.deepEqual(sampleFlight(end),contact);
+});

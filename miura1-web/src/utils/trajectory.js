@@ -75,5 +75,7 @@ export function attitudeAt(t) {
   const settle = smoothstep((t - animation.recovery + 30) / (30 + recovery.inflationSeconds));
   const elapsed = Math.max(0, t - animation.recovery);
   const swing = 0.16 * Math.exp(-elapsed / 12) * Math.cos(elapsed * 0.8);
-  return arc * (1 - settle) - swing * settle;
+  // The reported side impact constrains only the final pose, not the turn history.
+  const roll = smoothstep((t - duration + 12) / 12);
+  return (arc * (1 - settle) - swing * settle) * (1 - roll) - roll * Math.PI / 2;
 }

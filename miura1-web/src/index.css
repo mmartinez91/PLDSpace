@@ -78,3 +78,7 @@
   .app .launch-cta{padding:9px 10px;gap:8px}
   .launch-cta .launch-detail{display:none}
 }
+@media(max-width:760px){
+  .sn1-preview[data-impact=true]{left:62%;bottom:52%}
+  .sn1-cinema:has(.sn1-preview[data-impact=true]) .telemetry{right:0;top:25px;bottom:auto;width:82px;background:#040b13a6}
+}

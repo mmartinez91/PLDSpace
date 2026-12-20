@@ -5,7 +5,7 @@ import Overlay from './components/Overlay';
 import SceneBoundary from './components/SceneBoundary';
 import { missionStore } from './utils/missionStore';
 import { useMission } from './utils/useMission';
-import { shotNames, suborbitalShot } from './utils/suborbitalCinema';
+import { impactShot, shotNames, suborbitalShot } from './utils/suborbitalCinema';
 import { timeFromHash } from './utils/flightModel';
 
 const Scene = lazy(() => import('./components/Scene'));
@@ -13,9 +13,10 @@ const Scene = lazy(() => import('./components/Scene'));
 function CameraLabels() {
   const main = useMission(s => suborbitalShot(s.time).main);
   const inset = useMission(s => suborbitalShot(s.time).inset);
+  const impact = useMission(s => impactShot(s.time));
   return <>
     <span className="sn1-shot">CINE · {shotNames[main]}</span>
-    <div className="sn1-preview"><span>{shotNames[inset]}</span></div>
+    <div className="sn1-preview" data-impact={impact}><span>{shotNames[inset]}</span></div>
   </>;
 }
 

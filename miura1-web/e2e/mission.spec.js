@@ -136,3 +136,23 @@ test('El Arenosillo restores the pad, hoses and smoke after ignition and rewind'
   await expect.poll(async()=>before.equals(await canvas.screenshot())).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('MIURA 1 splashdown follows contact and clears on rewind', async ({page})=>{
+  const errors = [];
+  page.on('pageerror', e=>errors.push(e.message));
+  page.on('console', m=>{if(m.type()==='error') errors.push(m.text());});
+  await page.setViewportSize({width:390,height:840});
+  await page.goto('./#t=305&cam=cine');
+  await expect(page.locator('.altitude strong')).toHaveText(/^[1-9]\d*m$/);
+  await page.getByRole('button',{name:'Reproducir misión'}).click();
+  await expect(page.getByRole('slider')).toHaveValue('306');
+  await expect(page.locator('.altitude strong')).toHaveText('0m');
+  await expect(page.locator('.sn1-preview')).toHaveAttribute('data-impact','true');
+  await expect(page.getByText('Amerizaje en el Atlántico.')).toBeVisible();
+  await page.locator('.chapter-nav').getByText('Descenso').click();
+  await expect(page.locator('.sn1-preview')).toHaveAttribute('data-impact','false');
+  await expect(page.locator('.sn1-shot')).toContainText('Aerofrenos');
+  await page.locator('.chapter-nav').getByText('Atlántico').click();
+  await expect(page.getByRole('slider')).toHaveValue('306');
+  expect(errors).toEqual([]);
+});
