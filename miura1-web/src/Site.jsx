@@ -14,9 +14,9 @@ export default function Site() {
   const orbital = hash.split('?')[0] === 'vuelo-5';
   const flight = new URLSearchParams(hash).has('t');
   const project = projects.find(p => p.id === hash);
-  const route = (project || ['ensayos-5', 'cronologia', 'fuentes', 'proyectos'].includes(hash)) ? hash : 'inicio';
+  const route = (project || ['banco-5', 'ensayos-5', 'cronologia', 'fuentes', 'proyectos'].includes(hash)) ? hash : 'inicio';
   useEffect(() => {
-    const section = orbital ? 'MIURA 5 · Simulador orbital' : flight ? 'MIURA 1 · Simulador de vuelo' : route === 'ensayos-5' ? 'MIURA 5 · Ensayos' : project?.name;
+    const section = orbital ? 'MIURA 5 · Simulador orbital' : flight ? 'MIURA 1 · Simulador de vuelo' : route === 'banco-5' ? 'TEPREL-C · Teruel' : route === 'ensayos-5' ? 'MIURA 5 · Ensayos' : project?.name;
     document.title = [section, 'PLD Space en foco · Manuel Martínez | Proyingel'].filter(Boolean).join(' · ');
     window.scrollTo(0, 0);
   }, [orbital, flight, project, route]);

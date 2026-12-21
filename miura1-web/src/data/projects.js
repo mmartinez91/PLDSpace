@@ -13,6 +13,10 @@ export const sources = {
     publisher: 'ESA', title: 'Vídeo · Modulación de empuje del TEPREL-C',
     url: 'https://www.esa.int/es/media/throttle-testing-for-miura-5-rocket-engine',
   },
+  enginePhoto: {
+    publisher: 'Microsiervos', title: 'Fotografía de PLD Space · TEPREL-C Vac y TEPREL-C',
+    url: 'https://www.microsiervos.com/archivo/espacio/pld-space-encendido-dos-minutos-motor-primera-etapa-miura-5.html',
+  },
   hotFire: {
     publisher: 'PLD Space', title: 'Vídeo · 120 segundos de encendido del TEPREL-C',
     url: 'https://www.youtube.com/watch?v=vRyZwdpsaHM',
@@ -88,7 +92,7 @@ export const projects = [
       ['Segunda etapa', 'TEPREL-C Vacuum', 'Un motor adaptado al vacío, con 75 kN de empuje y una tobera de 1,35 m de diámetro, continúa la aceleración tras la separación.'],
       ['Carga útil', 'Destino orbital', 'La cofia protege la carga en el ascenso. PLD Space contempla una etapa adicional opcional para ajustar la entrega en órbita.'],
     ],
-    sources: ['five', 'hotFire', 'throttle', 'tests', 'structures', 'drop', 'interview', 'esa', 'sat', 'scale'],
+    sources: ['five', 'hotFire', 'enginePhoto', 'throttle', 'tests', 'structures', 'drop', 'interview', 'esa', 'sat', 'scale'],
   },
   {
     id: 'miura-1', name: 'MIURA 1', category: 'Demostrador suborbital', status: 'Vuelo realizado',

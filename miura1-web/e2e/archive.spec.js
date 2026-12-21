@@ -75,3 +75,36 @@ test('MIURA 5 permite recorrer el ensayo y consultar avances por sistema sin Web
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await expect(page.locator('canvas')).toHaveCount(0);
 });
+
+test('El banco de Teruel conserva el tiempo al cambiar de cámara y rebobinar',async({page})=>{
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('./#ensayos-5');
+  await page.getByRole('link',{name:/Simular banco 3D/}).click();
+  await expect(page).toHaveURL(/#banco-5$/);
+  const canvas=page.locator('.bench-viewport canvas');
+  await expect.poll(()=>canvas.evaluate(node=>node.width)).toBeGreaterThan(300);
+  const range=page.getByRole('slider');
+  await range.press('End');
+  await expect(page.locator('output')).toHaveText('120 / 120 s');
+  await page.getByText('Repetir ensayo').click();
+  await expect(page.locator('output')).not.toHaveText('120 / 120 s');
+  await page.getByText('Pausar ensayo').click();
+  const elapsed=await range.inputValue();
+  const before=await canvas.screenshot();
+  await page.getByRole('button',{name:'Motor',exact:true}).click();
+  await expect.poll(async()=>before.equals(await canvas.screenshot())).toBe(false);
+  await expect(range).toHaveValue(elapsed);
+  await range.press('Home');
+  await expect(page.locator('output')).toHaveText('0 / 120 s');
+  expect(errors).toEqual([]);
+});
+
+test('Teruel mantiene el esquema y el reloj sin WebGL',async({page})=>{
+  await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null;});
+  await page.goto('./#banco-5');
+  await expect(page.getByText(/Vista 2D activa/)).toBeVisible();
+  await expect(page.locator('.bench-screen svg')).toBeVisible();
+  await page.getByRole('slider').press('End');
+  await expect(page.locator('output')).toHaveText('120 / 120 s');
+});

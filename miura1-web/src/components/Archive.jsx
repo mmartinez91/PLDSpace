@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { projects, sources, milestones, reviewed } from '../data/projects';
-import TestCampaigns from './TestCampaigns';
+import TestCampaigns, { TeruelSimulator } from './TestCampaigns';
 import VehicleArt from './VehicleArt';
 import '../archive.css';
 
@@ -132,7 +132,7 @@ export default function Archive({ route }) {
       <span className="fan-label">WEB FAN<span> <b>/</b> INDEPENDIENTE</span></span>
     </header>
     <main>
-      {route==='ensayos-5' ? <TestCampaigns/> : project ? <Project project={project}/> : records ? <Records timeline={route==='cronologia'}/> :
+      {route==='banco-5' ? <TeruelSimulator/> : route==='ensayos-5' ? <TestCampaigns/> : project ? <Project project={project}/> : records ? <Records timeline={route==='cronologia'}/> :
         <>{route !== 'proyectos' && <Hero/>}<Catalog/></>}
     </main>
     <footer className="orbit-inner">

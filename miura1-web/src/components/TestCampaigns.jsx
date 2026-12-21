@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { sources, testCampaigns, reviewed } from '../data/projects';
 
-const duration = 120;
+import BenchViewport from './BenchViewport';
+import { benchViews, burnDuration as duration } from '../utils/benchCamera';
 const categories = ['Todos', ...new Set(testCampaigns.map(([category]) => category))];
 
 function Bench({ time }) {
-  const active = time < duration;
+  const active = time > 0 && time < duration;
   const length = 170 + 7*Math.sin(time*4) + 4*Math.sin(time*9);
   return <svg viewBox="0 0 480 300" role="img" aria-label="Esquema ilustrativo de un TEPREL-C en un banco vertical">
     <defs>
@@ -34,21 +35,25 @@ function Bench({ time }) {
   </svg>;
 }
 
-function HotFire() {
+function HotFire({simulator = false}) {
+  const [view,setView] = useState('Cine');
+  const [failed,setFailed] = useState(false);
+  const active3D = simulator && !failed;
   const [time,setTime] = useState(0);
   const [playing,setPlaying] = useState(false);
   const [speed,setSpeed] = useState(10);
   const ended = time>=duration;
   useEffect(()=>{
     if(!playing || ended) return;
-    let last = performance.now();
-    const timer = setInterval(()=>{
-      const now = performance.now();
+    let last = performance.now(), frame;
+    function advance(now) {
       const elapsed = Math.min(.25,(now-last)/1000);
       last = now;
       setTime(t=>Math.min(duration,t+elapsed*speed));
-    },50);
-    return ()=>clearInterval(timer);
+      frame = requestAnimationFrame(advance);
+    }
+    frame = requestAnimationFrame(advance);
+    return ()=>cancelAnimationFrame(frame);
   },[playing,speed,ended]);
 
   function toggle() {
@@ -61,14 +66,19 @@ function HotFire() {
     document.addEventListener('visibilitychange',pause);
     return ()=>document.removeEventListener('visibilitychange',pause);
   },[playing,ended]);
-  return <section className="bench">
+  return <section className={simulator ? "teruel" : "bench"}>
+    {!simulator && <>
     <div><p className="micro">Teruel · Primera etapa</p>
       <h2>120 segundos de encendido</h2>
       <p>El 16 de diciembre de 2026, PLD Space publicó la prueba de un TEPREL-C. Es uno de los pasos para calificar el motor que impulsará la primera etapa de MIURA 5.</p>
-      <a className="solid" href={sources.hotFire.url} target="_blank" rel="noreferrer">Ver vídeo oficial ↗</a>
-    </div>
+      <div className="hero-actions"><a className="solid" href="#banco-5">Simular banco 3D ▶</a>
+      <a className="play-link" href={sources.hotFire.url} target="_blank" rel="noreferrer">Ver vídeo oficial ↗</a></div>
+    </div></>}
     <div className="bench-screen">
-      <Bench time={time}/>
+      {active3D ? <BenchViewport time={time} view={view} onFailure={setFailed}/> : <Bench time={time}/>}
+      {failed && <p role="status">Vista 2D activa. El navegador no ha podido iniciar la escena 3D.</p>}
+      {active3D && <div className="options" aria-label="Cámaras del banco">{benchViews.map(name=>
+        <button key={name} onClick={()=>setView(name)} aria-pressed={name===view}>{name}</button>)}</div>}
       <div className="bench-panel">
         <small>RECREACIÓN · SIN TELEMETRÍA</small>
         <input type="range" min="0" max={duration} step=".1" value={time} aria-label="Tiempo de encendido en segundos"
@@ -82,6 +92,17 @@ function HotFire() {
       </div>
     </div>
   </section>;
+}
+
+export function TeruelSimulator() {
+  return <div className="orbit-inner test-room">
+    <a className="micro" href="#ensayos-5">← Ensayos de MIURA 5</a>
+    <h1>TEPREL-C <span>·</span> Teruel</h1>
+    <HotFire simulator/>
+    <p>Recreación fan del <a href={sources.hotFire.url} target="_blank" rel="noreferrer">encendido de 120 segundos ↗</a> publicado por PLD Space en diciembre de 2026.
+      El montaje vertical se inspira en la portada del vídeo. El aspecto del motor se apoya en una <a href={sources.enginePhoto.url} target="_blank" rel="noreferrer">fotografía de las dos variantes ↗</a>. Las cámaras, el recinto, la llama y el vapor son ilustrativos.
+      La <a href={sources.throttle.url} target="_blank" rel="noreferrer">prueba de modulación publicada por la ESA ↗</a> muestra otro montaje horizontal.</p>
+  </div>;
 }
 
 export default function TestCampaigns() {

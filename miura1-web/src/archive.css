@@ -216,3 +216,22 @@ body:has(.app) { overflow: hidden; }
   .bench-panel { padding:12px; }
   .bench-panel>div { font-size:12px; gap:6px; }
 }
+
+.test-room { max-width:1100px; padding:24px 0 42px; }
+.archive .test-room h1 { font-size:clamp(29px,4vw,48px); margin:10px 0 16px; letter-spacing:-.04em; }
+.test-room p { color:var(--subtle); font-size:14px; line-height:1.6; margin:16px 0; }
+.test-room p a { color:var(--gold); }
+.bench-viewport { position:relative; }
+.bench-viewport canvas,.teruel .bench-screen svg { display:block; width:100%; height:clamp(310px,54svh,680px); }
+.bench-viewport span { position:absolute; top:14px; left:14px; padding:6px 11px; background:#051222cf; color:#ffc392; font:12px monospace; text-transform:uppercase; }
+.teruel .options { padding:8px; justify-content:center; }
+.teruel .bench-panel { padding:12px 20px; }
+.teruel .bench-panel button { min-width:125px; text-align:left; }
+.teruel [role=status] { padding-inline:16px; }
+@media(max-width:600px){
+  .teruel .options {gap:0; padding:7px 2px;}
+  .teruel .options button {font-size:11px; padding:8px 6px;}
+  .teruel .bench-panel {padding:10px;}
+  .teruel .bench-panel button {min-width:0;}
+  .bench-viewport canvas {height:45svh;}
+}
