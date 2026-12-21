@@ -10,12 +10,23 @@ import { sampleFlight } from '../../utils/flightModel';
 import { surfacePosition, LAUNCH_SITE } from '../../utils/geography';
 import { missionStore } from '../../utils/missionStore';
 import { useMission } from '../../utils/useMission';
+import relief from '../../data/cadizRelief.json';
+import { siteHeight, gulf, elevation, datumOffset, deckHeight } from '../../utils/arenosillo';
 import { missionData } from '../../data/missionData';
 
 const toMap = vector => vector.map(value => value * MAP_SCALE);
 const worldUp = new Vector3(0, 1, 0), east = new Vector3(), south = new Vector3(), basis = new Matrix4();
-const launch = toMap(surfacePosition(LAUNCH_SITE.lat, LAUNCH_SITE.lon));
+const launch = toMap(surfacePosition(LAUNCH_SITE.lat, LAUNCH_SITE.lon, deckHeight));
 const karman = toMap(surfacePosition(LAUNCH_SITE.lat, LAUNCH_SITE.lon, 100000));
+function SampleLabel() {
+  const height = useMission(snapshot=>{
+    const {lat,lon} = sampleFlight(snapshot.time);
+    const local = siteHeight(lat,lon);
+    return Math.round(local ?? elevation(relief,gulf,lat,lon));
+  });
+  return <span className="ground-reading">{height<0 ? 'Fondo' : 'Superficie'} ≈ {height} m</span>;
+}
+
 export default function RegionalMap() {
   const texture = useTexture(import.meta.env.BASE_URL + 'textures/iberia.jpg');
   const geometry = useMemo(() => createRegionalGeometry(), []);
@@ -27,18 +38,19 @@ export default function RegionalMap() {
     const flight = [], surface = [];
     for (let tick = 0; tick <= missionData.duration * 10; tick++) {
       const state = sampleFlight(tick / 10);
-      flight.push(toMap(surfacePosition(state.lat, state.lon, state.y)));
+      flight.push(toMap(surfacePosition(state.lat, state.lon, state.y + datumOffset(state.downrangeM))));
       if (tick % 10 === 0) surface.push(toMap(surfacePosition(state.lat, state.lon, 40)));
     }
     return { flight, surface };
   }, []);
   useFrame(({ camera }) => {
     const state = sampleFlight(missionStore.getSnapshot().time);
-    marker.current.position.set(...toMap(state.ecef));
+    const offset = datumOffset(state.downrangeM);
+    marker.current.position.set(...toMap(surfacePosition(state.lat,state.lon,state.altitudeM+offset)));
     labelAnchor.current.position.copy(marker.current.position);
     const regional = missionStore.getSnapshot().view === 'regional';
     marker.current.scale.setScalar(regional ? 0.014 : 0.08);
-    const ground = new Vector3(...toMap(surfacePosition(state.lat, state.lon)));
+    const ground = new Vector3(...toMap(surfacePosition(state.lat, state.lon, offset)));
     vehicleFrame.current.position.copy(ground);
     // Same [east, up, south] frame as the local scene, so yaw and tilt follow the route bearing.
     const up = ground.clone().normalize();
@@ -58,7 +70,7 @@ export default function RegionalMap() {
     <Line points={paths.surface} color="#69cde3" lineWidth={1} dashed dashSize={0.03} gapSize={0.02} />
     <mesh ref={marker}><sphereGeometry args={[1, 12, 12]} /><meshBasicMaterial color="#fff4da" /></mesh>
     <group ref={labelAnchor} position={initialLabel}>
-      <Html center><div ref={label} className="map-vehicle-label">↑ MIURA 1</div></Html>
+      <Html center><div ref={label} className="map-vehicle-label">↑ MIURA 1<SampleLabel/></div></Html>
     </group>
     <group ref={vehicleFrame} scale={MAP_SCALE}><Rocket ref={rocket} /><Parachute /></group>
     {view === 'regional' && !inspect && <group>

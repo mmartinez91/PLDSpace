@@ -2,7 +2,10 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { missionStore } from '../../utils/missionStore';
 import { sampleFlight } from '../../utils/flightModel';
-import { EARTH_RADIUS_M } from '../../utils/geography';
+import { useTexture } from '@react-three/drei';
+import { SRGBColorSpace } from 'three';
+import { datumOffset, gulf, sentinel } from '../../utils/arenosillo';
+import { EARTH_RADIUS_M, LAUNCH_SITE } from '../../utils/geography';
 
 // The camera follows a local tangent frame. The spherical horizon dips by
 // acos(R / (R + h)). Draw it analytically to avoid kilometre-wide facets at sea level.
@@ -18,7 +21,10 @@ const vertexShader = `
 const fragmentShader = `
   varying vec3 ray;
   uniform float radius;
-  uniform float seconds;
+  uniform float seconds, datum;
+  uniform sampler2D gulfMap, coastMap;
+  uniform vec4 gulfBox, coastBox;
+  uniform vec2 origin;
   uniform vec2 track;
   float hash(vec2 p) {
     vec3 v = fract(p.xyx * vec3(.1031, .1030, .0973));
@@ -36,7 +42,7 @@ const fragmentShader = `
     return sin(dot(p, k) - seconds * frequency) * (1. - smoothstep(.3, 2., footprint * length(k)));
   }
   void main() {
-    float h = max(cameraPosition.y, 0.);
+    float h = max(cameraPosition.y+datum, 0.);
     float dip = sqrt(h * (2. * radius + h)) / (radius + h);
     float elevation = normalize(ray).y + dip;
     float high = smoothstep(0., 46000., h);
@@ -46,9 +52,22 @@ const fragmentShader = `
     vec3 d = normalize(ray);
     float distanceToSea = h / max(.002, -d.y);
     vec2 p = cameraPosition.xz + track + distanceToSea * d.xz;
-    // Illustrative coastline and scrub behind the launch deck, in the pad frame.
-    vec2 land = cameraPosition.xz + track + (h+3.12)/max(.002,-d.y)*d.xz;
-    float shore = 205.+dot(land,vec2(.71,-.71))+45.*noise(land*.002)+1800.*(noise(land*.00008)-noise(vec2(0.)));
+    // Ray/sphere intersection, converted from east/south into geographic UVs.
+    float b = -(radius+h)*d.y;
+    float c = h*(2.*radius+h);
+    float hit = c/max(1.,b+sqrt(max(0.,b*b-c)));
+    vec2 offset = cameraPosition.xz+track+hit*d.xz;
+    float north = -offset.y/radius;
+    float east = offset.x/radius;
+    float up = sqrt(max(0.,1.-east*east-north*north));
+    float latitude = radians(origin.y);
+    vec2 geo = vec2(origin.x+degrees(atan(east,up*cos(latitude)-north*sin(latitude))),
+      degrees(asin(clamp(north*cos(latitude)+up*sin(latitude),-1.,1.))));
+    vec2 uv = (geo-gulfBox.xy)/gulfBox.zw;
+    vec2 border = min(uv,1.-uv);
+    float inside = smoothstep(0.,.08,min(border.x,border.y));
+    vec4 coast = texture2D(coastMap,(geo-coastBox.xy)/coastBox.zw);
+    vec3 surface = mix(texture2D(gulfMap,uv).rgb,coast.rgb,coast.a);
     float footprint = max(length(dFdx(p)), length(dFdy(p)));
     if (elevation < 0. && distanceToSea < 850.) {
       vec2 drift = p * vec2(.15, .29) - seconds * vec2(.14, .26);
@@ -60,24 +79,15 @@ const fragmentShader = `
       float glint = pow(clamp(.38 + .23 * swell, 0., 1.), 5.);
       ocean += vec3(.044, .093, .13) * glint * (1. - smoothstep(60., 850., distanceToSea));
     }
-    if (shore<0. && elevation<0.) {
+    if (elevation<0. && distanceToSea<650.) {
       float detail = noise(p*vec2(.34,1.31)+seconds*.31);
       float chop = noise(p*vec2(1.5,4.7)-seconds*.55+detail);
       float sheen = pow(max(0.,dot(d,normalize(vec3(-.44,-.24,-.87)))),22.);
       ocean += vec3(.024,.068,.107)*(.4+detail+chop*chop+sheen*chop*4.)*
         (1.-smoothstep(55.,650.,distanceToSea));
     }
-    if (elevation<0. && shore>0.) {
-      float brush = noise(land*.075)*.65+noise(land*.32)*.35;
-      float sand = 1.-smoothstep(20.,75.,shore);
-      vec3 soil = mix(vec3(.002,.006,.004),vec3(.018,.021,.015),brush);
-      soil = mix(soil,vec3(.047,.036,.023),sand);
-      float yard = max(abs(land.x)/30.,abs(land.y)/23.);
-      soil = mix(vec3(.029,.032,.039),soil,smoothstep(.86,1.52,yard));
-      float lamps = smoothstep(.994,1.,hash(floor(land/38.)))*smoothstep(150.,400.,shore);
-      soil += lamps*vec3(.58,.29,.085)*(1.-smoothstep(.01,.12,length(fract(land/38.)-.5)));
-      ocean = mix(ocean,soil,smoothstep(0.,max(9.,footprint*2.),shore)*(1.-smoothstep(60000.,220000.,distanceToSea)));
-    }
+    vec3 night = surface*vec3(.16,.22,.33)+vec3(.001,.002,.006);
+    ocean = mix(ocean,night,inside*smoothstep(150.,1300.,hit));
     vec3 color = mix(ocean, sky, smoothstep(-.001, .001, elevation));
     color += vec3(.008, .028, .046) * haze;
     // Broken cloud banks seen from above, fading at the horizon and below the layer.
@@ -94,16 +104,23 @@ const fragmentShader = `
 
 export default function Earth() {
   const sea = useRef();
+  const [gulfMap,coastMap] = useTexture(['cadiz.webp','huelva-s2.webp'].map(file=>import.meta.env.BASE_URL+'textures/'+file), maps=>{
+    for(const map of maps) map.colorSpace = SRGBColorSpace;
+  });
+  const box = b=>[b.west,b.south,b.east-b.west,b.north-b.south];
   useFrame(() => {
-    const { time, track } = sampleFlight(missionStore.getSnapshot().time);
+    const { time, track, downrangeM } = sampleFlight(missionStore.getSnapshot().time);
     const uniforms = sea.current.uniforms;
     uniforms.seconds.value = time;
+    uniforms.datum.value = datumOffset(downrangeM);
     uniforms.track.value[0] = track[0];
     uniforms.track.value[1] = track[2];
   });
   return <mesh frustumCulled={false} renderOrder={-1}>
     <planeGeometry args={[2, 2]} />
     <shaderMaterial ref={sea} vertexShader={vertexShader} fragmentShader={fragmentShader}
-      uniforms={{ seconds: { value: 0 }, track: { value: [0, 0] }, radius: { value: EARTH_RADIUS_M } }} depthWrite={false} />
+      uniforms={{ gulfMap:{value:gulfMap}, coastMap:{value:coastMap}, datum:{value:0},
+        origin:{value:[LAUNCH_SITE.lon,LAUNCH_SITE.lat]}, gulfBox:{value:box(gulf)}, coastBox:{value:box(sentinel)},
+        seconds: { value: 0 }, track: { value: [0, 0] }, radius: { value: EARTH_RADIUS_M } }} depthWrite={false} />
   </mesh>;
 }

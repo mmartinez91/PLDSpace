@@ -8,6 +8,8 @@ import Rocket from './Rocket';
 import LocalTrajectory from './LocalTrajectory';
 import { mapPosition, MAP_SCALE } from '../utils/regionalMap';
 import LaunchTower from './LaunchTower';
+import Arenosillo from './World/Arenosillo';
+import { datumOffset, deckHeight } from '../utils/arenosillo';
 import Earth from './World/Earth';
 import { useMission } from '../utils/useMission';
 import LaunchSite from './World/LaunchSite';
@@ -48,9 +50,10 @@ export default function Experience() {
     controls.current.enabled = geographic;
     rocket.current.position.set(0, flight.y, 0);
     rocket.current.rotation.set(0, flight.yaw, flight.tilt);
-    ground.current.position.set(-flight.track[0], 0, -flight.track[2]);
+    const offset = datumOffset(flight.downrangeM);
+    ground.current.position.set(-flight.track[0], deckHeight-offset, -flight.track[2]);
     const cameraKey = view + ':' + inspect;
-    const vehicleTarget = geographic && inspect && new Vector3(...mapPosition(flight.lat, flight.lon, flight.y + 9 * flight.parachute));
+    const vehicleTarget = geographic && inspect && new Vector3(...mapPosition(flight.lat, flight.lon, flight.y + offset + 9 * flight.parachute));
     if (lastView.current !== cameraKey) {
       camera.near = geographic ? (inspect ? 0.000001 : 0.01) : 0.5;
       camera.far = geographic ? 1000 : 100000;
@@ -106,7 +109,7 @@ export default function Experience() {
     <directionalLight position={[30, 60, 40]} intensity={2.5} color="#d7e6ff" />
     <directionalLight position={[-20, 8, -20]} intensity={1.8} color="#ff884a" />
     <group ref={local}>
-      <group ref={ground}><LaunchSite /><LaunchTower position={[-1.38, -0.24, 0]} /><SmokeParticles /></group>
+      <group ref={ground}><Arenosillo /><LaunchSite /><LaunchTower position={[-1.38, -0.24, 0]} /><SmokeParticles /></group>
       <Rocket ref={rocket} />
       <group visible={selectedView !== 'cine'}><LocalTrajectory /></group>
       <Parachute />

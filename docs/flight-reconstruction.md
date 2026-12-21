@@ -145,8 +145,8 @@ un teléfono físico.
 
 Se añaden capas IGN OI.OrthoimageCoverage (PNOA / Sentinel-2 según escala) a la
 base de contexto: España 4096×3004, Huelva 3072×3072, entorno de El Arenosillo
-2048×2048 y un recorte próximo 2048×2048. Los niveles próximos se solicitan al
-acercar la cámara al lanzamiento. Los cuatro recursos WebP suman 4,6 MB,
+2048×2048 y un recorte próximo 2048×2048. La escena de vuelo utiliza también
+la ortofoto local. Los cuatro recursos IGN suman 4,6 MB,
 con dimensiones originales y transparencia. La atribución figura en Datos y
 fuentes y en `public/textures/README.md`, junto a límites y parámetros de descarga.
 
@@ -154,3 +154,17 @@ La mejora aporta información nueva; no amplía artificialmente Blue Marble.
 La cobertura puede mostrar diferencias de color y fecha entre mosaicos y con
 Portugal/mar, donde se conserva NASA. La cartografía no valida la posición
 aproximada del lanzamiento ni reproduce el terreno a fecha de octubre de 2023.
+
+La costa usa una toma Sentinel-2B del 3 de agosto de 2025. El aspecto nocturno
+es una interpretación. La superficie local de Copernicus GLO-30 incluye vegetación
+y edificios. Los 34 m de la referencia aproximada de lanzamiento proceden de esa
+malla. Para apoyar la plataforma se nivela el entorno inmediato y se integra
+gradualmente con el relieve. El ajuste visual de origen (34 m más 3,12 m de
+plataforma) se reduce a cero en los primeros 2 km horizontales. No altera la
+telemetría ilustrativa ni los 46 km publicados.
+
+En el golfo, ETOPO 2022 aporta el relieve regional y la batimetría. Los tonos
+de azul representan profundidad. El agua permanece a cota cero. La etiqueta
+del mapa estima la superficie o el fondo bajo la posición simulada del vehículo.
+Estas muestras no identifican el lugar real de caída. Véanse las
+[fuentes y licencias](../miura1-web/public/textures/README.md).

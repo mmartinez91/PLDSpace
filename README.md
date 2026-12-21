@@ -55,7 +55,8 @@ El código original del proyecto se publica bajo la [licencia MIT](LICENSE). Los
 | Vehículo, torre y pintura | Geometrías y textura propias generadas en Three.js y Canvas. El código está bajo MIT. Los rótulos son una interpretación visual. |
 | `MIURA1_Payload_Users_Guide.pdf` | Guía técnica de PLD Space, versión 1.3. Documento de referencia externo al código. No se ha identificado una licencia de redistribución. |
 | `iberia.jpg` | NASA Earth Observatory, Blue Marble, mediante NASA GIBS. [Fuente y condiciones de uso](https://www.nasa.gov/nasa-brand-center/images-and-media/). |
-| Capas de detalle en WebP | © Instituto Geográfico Nacional de España y productores colaboradores. Recortes del servicio PNOA / Sentinel-2 convertidos a WebP. [Licencia IGN compatible con CC BY 4.0](https://www.ign.es/web/politica-datos). |
+| Ortofotos y mosaicos IGN en WebP | © Instituto Geográfico Nacional de España y productores colaboradores. Recortes del servicio PNOA / Sentinel-2 convertidos a WebP. [Licencia IGN compatible con CC BY 4.0](https://www.ign.es/web/politica-datos). |
+| MIURA 1 · Costa y relieve | Sentinel-2B (2025), Copernicus DEM GLO-30, IGN y NOAA ETOPO 2022. [Procesado, créditos y licencias](miura1-web/public/textures/README.md). |
 | React, React DOM, Three.js, React Three Fiber y Drei | Dependencias directas de la aplicación con licencia MIT. Cada biblioteca conserva sus propios avisos de autoría. |
 
 Consulta los [créditos cartográficos](miura1-web/public/textures/README.md) para conocer las capas, los recortes y las transformaciones. Los nombres PLD Space y MIURA 1 se utilizan para identificar la misión.

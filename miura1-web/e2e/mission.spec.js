@@ -35,6 +35,7 @@ test('map loads on demand and returning to cinematic preserves time and canvas s
   expect(maps).toHaveLength(0);
   await page.getByRole('button', { name: 'Trayectoria', exact: true }).click();
   await expect(page.locator('.map-vehicle-label')).toBeVisible();
+  await expect(page.locator(".ground-reading")).toHaveText(/Fondo ≈ -[0-9]+ m/);
   expect(maps).toHaveLength(1);
   await page.getByRole('button', { name: /Seguir MIURA/ }).click();
   await expect(page.locator('.map-vehicle-label')).toBeHidden();

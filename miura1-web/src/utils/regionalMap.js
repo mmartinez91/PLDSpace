@@ -7,11 +7,13 @@ export const mapPosition = (lat, lon, altitudeM = 0) => surfacePosition(lat, lon
 
 // Geographic WMS image: west/east map to U; south/north map to V.
 // Only this spherical patch is allocated, never the rest of the planet.
-export function createRegionalGeometry(columns = 128, rows = 96, bounds = REGION) {
+export function createRegionalGeometry(columns = 128, rows = 96, bounds = REGION, heightAt = () => 0) {
   const positions = [], uv = [], indices = [];
   for (let y = 0; y <= rows; y++) for (let x = 0; x <= columns; x++) {
     const u = x / columns, v = y / rows;
-    positions.push(...mapPosition(bounds.south + v * (bounds.north - bounds.south), bounds.west + u * (bounds.east - bounds.west)));
+    const lat = bounds.south + v * (bounds.north - bounds.south);
+    const lon = bounds.west + u * (bounds.east - bounds.west);
+    positions.push(...mapPosition(lat,lon,heightAt(lat,lon)));
     uv.push(u, v);
   }
   for (let y = 0; y < rows; y++) for (let x = 0; x < columns; x++) {

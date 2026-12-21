@@ -11,9 +11,7 @@ Image credit: NASA Earth Observatory / Blue Marble. Base-map information:
 https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/
 
 This is composite geographic context, not imagery from the launch date or
-survey-grade terrain. The mesh retains spherical curvature but does not displace
-terrain elevation. The previous worldwide texture is removed. The regional
-texture loads only when a geographic view is opened, then remains cached.
+survey-grade terrain. The regional layers below add local relief.
 
 ## IGN detail layers (2026-09-10)
 
@@ -108,3 +106,45 @@ plataforma y su acceso nivelados. El encaje de la torre y los árboles es artís
 Para reproducir ambos recortes desde los GeoTIFF públicos, ejecutar
 `python scripts/kourou.py` desde miura1-web con Rasterio, NumPy y Pillow.
 El proceso es independiente de la compilación web.
+
+## MIURA 1 · El Arenosillo y golfo de Cádiz
+
+Para regenerar estas capas desde miura1-web, ejecutar `python3 scripts/arenosillo.py`
+con NumPy, Rasterio, Pillow, conexión y el mosaico huelva-detail.webp anterior.
+Los límites están en grados WGS84 (oeste, sur, este, norte). Las matrices JSON
+contienen metros redondeados, de norte a sur y de oeste a este. Estos datos se
+distribuyen bajo sus propias condiciones, fuera de la MIT del código.
+
+### Costa de Huelva
+
+Contains modified Copernicus Sentinel data 2025.
+[Condiciones Sentinel](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice).
+[Sentinel-2B L2A, S2B_29SPB_20250803_0_L2A](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/29/S/PB/2025/8/S2B_29SPB_20250803_0_L2A/TCI.tif),
+3 de agosto de 2025, 11:20 UTC. huelva-s2.webp (1600 × 1280) es un recorte
+en color natural reproyectado de UTM 29N a (-7.15, 36.99, -6.67, 37.30),
+con interpolación bilineal y transparencia gradual en bordes y mar según ETOPO.
+
+### Superficie de El Arenosillo
+
+[Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/),
+N37 W007, un segundo de arco. arenosilloSurface.json contiene 161 × 161
+nodos interpolados en (-6.76, 37.075, -6.716, 37.119).
+[Licencia de Copernicus WorldDEM-30](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf).
+
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+
+### Golfo de Cádiz
+
+NOAA National Centers for Environmental Information. 2022.
+[ETOPO 2022 15 Arc-Second Global Relief Model](https://doi.org/10.25921/fd45-gt74).
+NOAA National Centers for Environmental Information. Consulta del 21 de diciembre de 2026.
+[Metadatos y licencia CC0 1.0](https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/gov.noaa.ngdc.mgg.dem%3Aetopo_2022/html).
+cadizRelief.json contiene 241 × 241 nodos de la tesela N45W015 remuestreados
+a 37,5 segundos de arco en (-8, 35.8, -5.5, 38.3). cadiz.webp (2048 × 2048)
+combina sombreado del relieve y color según profundidad con el mosaico modificado
+huelva-detail.webp, © Instituto Geográfico Nacional de España y productores
+colaboradores, [PNOA / Sentinel-2](https://www.ign.es/web/politica-datos),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Uso ilustrativo.
+No apto para navegación.
