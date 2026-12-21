@@ -41,18 +41,19 @@ export const nightSea = `
       vec2 mirror = local+reflected.xz*.82/max(.07,reflected.y);
       float streak = length(vec2(max(0.,abs(dot(mirror,impactAxis))-5.9),
         dot(mirror,vec2(-impactAxis.y,impactAxis.x))));
-      water += vec3(.17,.21,.24)*exp(-streak*1.6)*smoothstep(0.,.18,reflected.y);
+      water += vec3(.17,.21,.24)*(1.-smoothstep(3.,8.,impactAge))*exp(-streak*1.6)*smoothstep(0.,.18,reflected.y);
       float r = length(vec2(max(0.,abs(q.x)-5.65),q.y));
       float eddy = noise(q*.86+t*.14)+.46*grain+.22*chop;
       float edge = r+(eddy-.84)*1.6;
       float age = max(0.,impactAge-.1*clamp((q.x+6.)/12.,0.,1.));
-      float front = 5.2*sqrt(age);
+      float front = 5.2*sqrt(min(age,6.));
       float ring = 1.-smoothstep(.03,.54,abs(edge-front));
       float bubbles = smoothstep(.47,1.26,eddy);
       float foam = (1.-smoothstep(front*.52,front+.55,edge))*(.14+.79*bubbles);
       float wake = .54*ring+.15*exp(-abs(r-front-1.15)*4.);
       water = mix(water,vec3(.39,.55,.65)*(.44+.56*grain),
-        smoothstep(0.,.15,age)*min(.97,foam+wake));
+        smoothstep(0.,.15,age)*min(.97,(foam+wake)*exp(-.51*max(0.,age-1.35))
+          +smoothstep(2.,5.,age)*(1.-smoothstep(8.,11.,age))*bubbles*exp(-r*.76)));
     }
     return mix(water,vec3(.0025,.009,.017),smoothstep(135.,850.,distanceM));
   }

@@ -13,7 +13,10 @@ function aim(camera, shot, flight, vehicle, aspect, reduced) {
   camera.aspect = aspect;
   camera.fov = 42;
   camera.up.set(0,1,0);
-  if (shot==='aft' || shot==='canopy') {
+  if (shot==='waterline') {
+    camera.position.set(9,2.4,11);
+    camera.lookAt(0,.65,0);
+  } else if (shot==='aft' || shot==='canopy') {
     const aft = shot==='aft';
     camera.fov = aft ? 74 : 52;
     camera.position.copy(local(.67,aft ? -1 : 4,.67));

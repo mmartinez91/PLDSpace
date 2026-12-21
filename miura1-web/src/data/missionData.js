@@ -26,7 +26,7 @@ export const chapters = [
   { id: 'apogee', time: flightEvents.apogee, label: 'Apogeo', title: '46 kilómetros de historia.', text: 'El apogeo publicado por PLD Space: 46 km. Un vuelo suborbital de demostración, por debajo de la línea de Kármán de 100 km.' },
   { id: 'descent', time: flightEvents.descent, label: 'Descenso', title: 'Volver también enseña.', text: 'El descenso completa la prueba de vuelo. Los aerofrenos ayudan a estabilizar y frenar el vehículo. Su geometría y el momento de apertura son estimaciones.' },
   { id: 'recovery', time: flightEvents.recovery, label: 'Paracaídas', title: 'Frenar para regresar.', text: 'PLD Space confirmó la apertura del paracaídas de frenado. El instante, la forma y el tamaño representados aquí son estimaciones; no se afirma la recuperación del vehículo.' },
-  { id: 'end', time: flightEvents.end, label: 'Atlántico', title: 'Amerizaje en el Atlántico.', text: 'El vuelo duró 306 segundos. Según PLD Space, el impacto fue lateral. El equipo no logró recuperar el vehículo.' },
+  { id: 'end', time: flightEvents.end, label: 'Atlántico', title: 'Amerizaje en el Atlántico.', text: 'Tras 306 segundos de vuelo se perdió el vehículo. PLD Space considera posible un impacto lateral y un hundimiento parcial o total.' },
 ];
 
 

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { sinkingDuration } from '../utils/sinking';
 import { missionData } from '../data/missionData';
 import { useMission } from '../utils/useMission';
 import { missionStore, VIEWS, isGeographic } from '../utils/missionStore';
@@ -47,6 +48,8 @@ function failureDescription(error) {
 export default function Overlay({ failure }) {
   const view = useMission(s => s.view), ready = useMission(s => s.ready), inspect = useMission(s => s.inspect);
   const chapter = useMission(s => sampleFlight(s.time).chapter);
+  const sinkingPlaying = useMission(s => s.sinkingPlaying);
+  const sinkingLabel = useMission(s => s.sinking >= sinkingDuration ? 'Repetir hundimiento' : s.sinking > 0 ? 'Continuar hundimiento' : 'Ver hundimiento');
   const finished = useMission(s => s.time >= duration);
   const beforeLaunch = useMission(s => s.time < 0);
   const dialog = useRef();
@@ -85,6 +88,10 @@ export default function Overlay({ failure }) {
           <p>{chapter.text}</p>
         </div>
         {beforeLaunch && <button className="launch-cta" disabled={!ready} onClick={() => { missionStore.seek(animation.start); missionStore.toggle(); }} aria-label="Revivir el lanzamiento"><span>Revivir<span className="launch-detail"> el lanzamiento</span></span><span aria-hidden="true">↗</span></button>}
+        {finished && !failure && !isGeographic(view) && <div className="sinking-controls">
+          <span>HIPÓTESIS · TIEMPO COMPRIMIDO</span>
+          <button disabled={!ready} onClick={missionStore.toggleSinking}>{sinkingPlaying ? 'Pausar hundimiento' : sinkingLabel}</button>
+        </div>}
         {finished && <div className="next-mission"><span>EL SIGUIENTE CAPÍTULO</span><h3>MIURA 5 <span>↗</span></h3><p>De la demostración suborbital al vuelo orbital.</p><a href="https://www.pldspace.com/en/miura-5-2.html" target="_blank" rel="noreferrer">Sigue el programa en PLD Space</a></div>}
         <div className="story-footer"><span>EL ARENOSILLO, HUELVA</span><span>02:19 CEST · 00:19 UTC</span></div>
       </section>
@@ -115,7 +122,7 @@ export default function Overlay({ failure }) {
       <h3>Qué es aproximado</h3>
       <p>El modo cine combina dos perspectivas simuladas del mismo vehículo. Las cámaras y sus posiciones son ilustrativas.</p>
       <p>El paracaídas de frenado se abrió durante el vuelo según PLD Space (ponencia A-11, simposio ESA 2024). Aquí su despliegue a T+285 s, diámetro de 6 m y orientación son aproximaciones visuales. El recorrido de 40 km hacia el suroeste es un escenario nominal, no la localización medida del amerizaje. La posición de El Arenosillo es aproximada y el mapa conserva la curvatura terrestre esférica.</p>
-      <p>La curva de altitud, el instante de apogeo, la ignición, el corte de motor, la orientación, el recorrido horizontal y el entorno son decisiones de reconstrucción visual. No son telemetría medida ni una predicción física. Se representa el impacto lateral descrito por Raúl Torres. La expansión de la llama del TEPREL-B, la estela, el humo, la nubosidad, el viento, la iluminación nocturna, el giro final y la espuma son ilustrativos. No se recrea el hundimiento.</p>
+      <p>La curva de altitud, el instante de apogeo, la ignición, el corte de motor, la orientación, el recorrido horizontal y el entorno son decisiones de reconstrucción visual. No son telemetría medida ni una predicción física. Se representa el impacto lateral descrito por Raúl Torres. La expansión de la llama del TEPREL-B, la estela, el humo, la nubosidad, el viento, la iluminación nocturna, el giro final y la espuma son ilustrativos. El epílogo representa una posible inmersión completa. Raúl Torres planteó que pudo entrar agua y que el vehículo pudo hundirse total o parcialmente. Se desconocen el tiempo, la orientación y el destino del paracaídas. Los diez segundos del epílogo son una elección narrativa.</p>
       <h3>Por qué no son 153 km</h3>
       <p>La guía de cargas útiles v1.3 incluida en el repositorio describe un ejemplo nominal de 153 km y 750 s (tabla 4-2, página 24). Ese perfil no corresponde al vuelo histórico de SN1.</p>
       <h3>Cartografía regional</h3><p>Base NASA Blue Marble y cobertura IGN de España con detalle progresivo de Huelva y El Arenosillo. PNOA máxima actualidad / mosaico Sentinel-2, CC BY 4.0, © Instituto Geográfico Nacional de España y organismos coproductores. Las imágenes del IGN se consultaron el 10 de septiembre de 2026 y pueden diferir del paisaje del día del lanzamiento. <a href="https://www.ign.es/web/politica-datos" target="_blank" rel="noreferrer">Fuente y licencia IGN</a>.</p><p>La costa de Huelva combina una escena Sentinel-2 del 3 de agosto de 2025 y el relieve del golfo. Los azules representan profundidades de NOAA ETOPO 2022. El agua permanece al nivel del mar. Las cotas del marcador corresponden al recorrido ilustrativo. No son mediciones del vehículo ni datos de navegación.</p>

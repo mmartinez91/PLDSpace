@@ -1,3 +1,4 @@
+import { missionStore } from '../utils/missionStore';
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Object3D } from 'three';
@@ -9,9 +10,9 @@ export default function Splashdown({ elapsed }) {
   const spray = useRef();
   const drop = useMemo(()=>new Object3D(),[]);
   useFrame(()=>{
-    const age = elapsed.current;
-    spray.current.visible = age>0;
-    if (!age) return;
+    const age = elapsed.current+missionStore.getSnapshot().sinking;
+    spray.current.visible = age>0 && age<2;
+    if (!spray.current.visible) return;
     let active = 0;
     for(let i=0;i<count;i++){
       const point = sprayDrop(i,age);

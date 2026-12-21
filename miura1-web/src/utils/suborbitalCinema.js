@@ -22,10 +22,11 @@ const cuts = [
   [events.recovery-4, 'follow', 'canopy'],
   [events.recovery+6, 'canopy', 'follow'],
   [events.end-8, 'follow', 'aft'],
+  [events.end, 'follow', 'waterline'],
 ];
 
 export const shotNames = {
-  follow: 'Seguimiento', horizon: 'Apogeo', engine: 'Motor',
+  waterline: 'Superficie', follow: 'Seguimiento', horizon: 'Apogeo', engine: 'Motor',
   brakes: 'Aerofrenos', aft: 'A bordo · Popa', canopy: 'A bordo · Paracaídas',
 };
 

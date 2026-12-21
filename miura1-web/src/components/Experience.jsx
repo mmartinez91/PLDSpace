@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Vector3 } from 'three';
 import SuborbitalCinema from './SuborbitalCinema';
+import { sinkingPose } from '../utils/sinking';
 import { impactAge, stillAge } from '../utils/splash';
 import Splashdown from './Splashdown';
 import { nightLighting } from '../utils/nightLighting';
@@ -42,15 +43,17 @@ export default function Experience() {
   useFrame((_, delta) => {
     const playing = missionStore.getSnapshot().playing;
     if (playing && wasPlaying.current) missionStore.tick(delta);
-    const time = missionStore.getSnapshot().time;
+    const {time,view,sinkingPlaying} = missionStore.getSnapshot();
     const animate = (playing || impact.current>0) && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     impact.current = impactAge(time,impact.current,delta,animate);
-    if (impact.current>0 && impact.current<stillAge) invalidate();
+    if (playing && impact.current>0 && animate && !isGeographic(view)) missionStore.toggleSinking();
+    if (sinkingPlaying && impact.current>=stillAge) missionStore.tickSinking(delta);
+    if ((impact.current>0 && impact.current<stillAge) || sinkingPlaying) invalidate();
     wasPlaying.current = playing;
     if (playing) invalidate();
   }, -2);
   useFrame(({ camera, size }) => {
-    const { time, view, inspect } = missionStore.getSnapshot();
+    const { time, view, inspect, sinking } = missionStore.getSnapshot();
     const flight = sampleFlight(time);
     const geographic = isGeographic(view);
     const lighting = nightLighting(flight);
@@ -60,8 +63,9 @@ export default function Experience() {
     local.current.visible = !geographic;
     map.current.visible = geographic;
     controls.current.enabled = geographic;
-    rocket.current.position.set(0, flight.y, 0);
-    rocket.current.rotation.set(0, flight.yaw, flight.tilt);
+    const pose = sinkingPose(sinking);
+    rocket.current.position.set(pose.drift, flight.y+pose.heave, 0);
+    rocket.current.rotation.set(0, flight.yaw, flight.tilt+pose.pitch);
     const offset = datumOffset(flight.downrangeM);
     ground.current.position.set(-flight.track[0], deckHeight-offset, -flight.track[2]);
     const cameraKey = view + ':' + inspect;

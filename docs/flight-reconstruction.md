@@ -82,7 +82,7 @@ La [fotografía y las declaraciones de Raúl Torres recogidas por Diario de Huel
 orientan la apariencia de la vela clara y lobulada y el contacto lateral. La
 rotación de los últimos 12 segundos, los paneles de la vela y las olas son
 decisiones de animación. No se conoce la secuencia precisa del impacto. El
-vehículo no se recuperó y la escena termina sin escenificar el hundimiento.
+vehículo no se recuperó. La posible inmersión se representa en un epílogo separado.
 
 ## Datos y verificación
 
@@ -222,5 +222,25 @@ La altitud del simulador sigue referida al nivel medio del mar.
 Al llegar a T+306 s el reloj de misión se detiene. Un efecto visual de 1,35 s
 muestra el avance de la espuma y la caída de las gotas a ambos lados del vehículo.
 El enlace directo al final y la preferencia de movimiento reducido muestran el
-fotograma final. El efecto no prolonga la duración publicada ni representa el
-hundimiento. Las referencias externas solo se enlazan.
+fotograma del amerizaje con acceso manual al epílogo. Las referencias externas
+solo se enlazan.
+
+## Epílogo hipotético de MIURA 1
+
+Según [Raúl Torres, citado por Diario de Huelva el 11 de octubre de 2023](https://www.diariodehuelva.es/provincia/miura-pudo-recuperar-porque-hundio-mar-choque-lateral-amerizaje/20231011134641309675.html),
+un posible impacto lateral pudo permitir la entrada de agua y provocar un
+hundimiento parcial o total. Los barcos llegaron aproximadamente hora y media
+después. Ese intervalo no mide el tiempo que permaneció a flote el vehículo.
+La fotografía del descenso y el vídeo del ensayo de 2019 citados arriba no
+muestran el hundimiento de SN1. No se ha localizado una grabación pública de
+esa secuencia.
+
+La escena elige la hipótesis de inmersión completa. El balanceo, la pérdida
+de flotabilidad por la popa, la deriva, el plegado de la vela y la espuma se
+animan durante diez segundos de tiempo narrativo. No se simulan daños internos,
+el fondo marino ni una posición final del vehículo. La cámara de superficie
+sustituye a la de popa al contacto y el oleaje oculta las partes sumergidas.
+
+En reproducción 3D local, el epílogo sigue al contacto con el reloj de misión
+fijo en T+306 s. Se puede pausar, continuar o repetir. Cambiar al mapa o buscar
+otro instante lo reinicia. El modo de movimiento reducido evita el inicio automático.

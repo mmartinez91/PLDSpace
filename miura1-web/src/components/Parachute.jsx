@@ -1,3 +1,4 @@
+import { sinkingPose } from '../utils/sinking';
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Color, DoubleSide, SphereGeometry } from 'three';
@@ -36,13 +37,16 @@ export default function Parachute() {
   const rig = useRef(), canopy = useRef(), lines = useRef();
   const geometry = useMemo(()=>makeCanopy(),[]);
   useFrame(() => {
-    const flight = sampleFlight(missionStore.getSnapshot().time);
+    const {time,sinking} = missionStore.getSnapshot();
+    const flight = sampleFlight(time);
     rig.current.visible = flight.parachute>0;
     if (!rig.current.visible) return;
-    const [x,y,z] = noseOffset(flight.tilt,flight.yaw);
+    const {pitch,heave,drift,collapse} = sinkingPose(sinking);
+    const [x,y,z] = noseOffset(flight.tilt+pitch,flight.yaw);
     const {spread,length,lean,depth} = canopyPose(flight.time);
-    rig.current.position.set(x,flight.y+y,z);
-    rig.current.rotation.set(lean*.53,0,lean);
+    rig.current.position.set(x+drift,flight.y+y+heave,z);
+    rig.current.scale.set(1-.48*collapse,1-.997*collapse,1-.28*collapse);
+    rig.current.rotation.set(lean*.53,0,lean+.72*collapse);
     canopy.current.position.y = length;
     canopy.current.scale.set(spread,depth,spread);
     const reach = radius*spread;

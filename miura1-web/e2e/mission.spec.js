@@ -150,10 +150,26 @@ test('MIURA 1 splashdown follows contact and clears on rewind', async ({page})=>
   await expect(page.locator('.altitude strong')).toHaveText('0m');
   await expect(page.locator('.sn1-preview')).toHaveAttribute('data-impact','true');
   await expect(page.getByText('Amerizaje en el Atlántico.')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Pausar hundimiento'})).toBeVisible();
   await page.locator('.chapter-nav').getByText('Descenso').click();
   await expect(page.locator('.sn1-preview')).toHaveAttribute('data-impact','false');
   await expect(page.locator('.sn1-shot')).toContainText('Aerofrenos');
   await page.locator('.chapter-nav').getByText('Atlántico').click();
   await expect(page.getByRole('slider')).toHaveValue('306');
   expect(errors).toEqual([]);
+});
+
+test('El epílogo de MIURA 1 es independiente de los 306 segundos de vuelo', async ({page}) => {
+  await page.setViewportSize({width:390,height:840});
+  await page.goto('./#t=306&cam=cine');
+  const button = name => page.getByRole('button',{name,exact:true});
+  await button('Ver hundimiento').click();
+  await page.waitForTimeout(500);
+  await button('Pausar hundimiento').click();
+  await button('Continuar hundimiento').click();
+  await expect(page.getByRole('slider')).toHaveValue('306');
+  await page.locator('.chapter-nav').getByText('Descenso').click();
+  await expect(page.locator('.sinking-controls')).toHaveCount(0);
+  await page.locator('.chapter-nav').getByText('Atlántico').click();
+  await expect(button('Ver hundimiento')).toBeVisible();
 });

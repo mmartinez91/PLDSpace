@@ -83,3 +83,16 @@
   .sn1-cinema:has(.sn1-preview[data-impact=true]) .telemetry{right:0;top:25px;bottom:auto;width:82px;background:#040b13a6}
 }
 .map-vehicle-label .ground-reading{display:block;color:#a6d9eb;margin-top:3px}
+
+.sinking-controls{display:grid;justify-items:start;gap:7px;margin:14px 0;pointer-events:auto}
+.sinking-controls span{font:9px monospace;letter-spacing:1px;color:#ffc18d}
+.sinking-controls button{font-size:12px;padding:9px 14px;border:1px solid #ffc18d80;border-radius:4px;background:#071725e8;color:#ffcc9a}
+.sinking-controls button:hover{background:#193149}
+@media(max-height:850px),(max-width:760px){
+  .sinking-controls+.next-mission{display:none}
+}
+@media(max-width:760px){
+  .sinking-controls{margin-top:7px;gap:4px}
+  .sinking-controls span{font-size:8px;letter-spacing:.5px}
+  .sinking-controls button{font-size:10px;padding:8px 10px}
+}

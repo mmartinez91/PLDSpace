@@ -23,6 +23,7 @@ const vertexShader = `
 
 const fragmentShader = `
   varying vec3 ray;
+  uniform mat4 projectionMatrix;
   uniform float radius;
   uniform float seconds, datum, glow;
   uniform sampler2D gulfMap, coastMap;
@@ -114,6 +115,13 @@ const fragmentShader = `
     vec3 toPad = vec3(-track.x,4.,-track.y)-cameraPosition;
     float facing = max(0.,dot(d,normalize(toPad)));
     color += vec3(.52,.226,.069)*glow*pow(facing,14.)/(1.+dot(toPad,toPad)*.001);
+    // Write the near waterline into the depth buffer to occlude immersed geometry.
+    gl_FragDepth = 1.;
+    if(impactAge>0. && d.y<-.01 && distanceToSea<250.){
+      float waterHeight = waves(p,footprint).x;
+      float depth = (h-waterHeight)/(-d.y)*dot(d,-vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]));
+      gl_FragDepth = .5+.5*(-projectionMatrix[2][2]+projectionMatrix[3][2]/max(.001,depth));
+    }
     gl_FragColor = vec4(color, 1.);
     #include <colorspace_fragment>
   }
@@ -129,7 +137,7 @@ export default function Earth({ impact }) {
     const flight = sampleFlight(missionStore.getSnapshot().time);
     const { time, track, downrangeM } = flight;
     const uniforms = sea.current.uniforms;
-    uniforms.impactAge.value = impact.current;
+    uniforms.impactAge.value = impact.current+missionStore.getSnapshot().sinking;
     uniforms.glow.value = nightLighting(flight).glow;
     uniforms.seconds.value = time;
     uniforms.datum.value = datumOffset(downrangeM);
@@ -142,6 +150,6 @@ export default function Earth({ impact }) {
       uniforms={{ gulfMap:{value:gulfMap}, coastMap:{value:coastMap}, datum:{value:0},
         origin:{value:[LAUNCH_SITE.lon,LAUNCH_SITE.lat]}, gulfBox:{value:box(gulf)}, coastBox:{value:box(sentinel)},
         impactAge:{value:0}, impactAxis:{value:[Math.cos(impactYaw),-Math.sin(impactYaw)]},
-        glow: { value: 0 }, seconds: { value: 0 }, track: { value: [0, 0] }, radius: { value: EARTH_RADIUS_M } }} depthWrite={false} />
+        glow: { value: 0 }, seconds: { value: 0 }, track: { value: [0, 0] }, radius: { value: EARTH_RADIUS_M } }} depthWrite />
   </mesh>;
 }
