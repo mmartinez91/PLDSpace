@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Vector3 } from 'three';
 import SuborbitalCinema from './SuborbitalCinema';
+import { impactAge, stillAge } from '../utils/splash';
 import Splashdown from './Splashdown';
 import { nightLighting } from '../utils/nightLighting';
 import Rocket from './Rocket';
@@ -28,6 +29,7 @@ export default function Experience() {
   const rocket = useRef(), ground = useRef();
   const local = useRef(), map = useRef(), controls = useRef();
   const ambient = useRef(), key = useRef(), warm = useRef();
+  const impact = useRef(0);
   const lastView = useRef('');
   const invalidate = useThree(state => state.invalidate);
   const direction = useMemo(() => new Vector3(...surfacePosition(LAUNCH_SITE.lat, LAUNCH_SITE.lon)).normalize(), []);
@@ -40,6 +42,10 @@ export default function Experience() {
   useFrame((_, delta) => {
     const playing = missionStore.getSnapshot().playing;
     if (playing && wasPlaying.current) missionStore.tick(delta);
+    const time = missionStore.getSnapshot().time;
+    const animate = (playing || impact.current>0) && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    impact.current = impactAge(time,impact.current,delta,animate);
+    if (impact.current>0 && impact.current<stillAge) invalidate();
     wasPlaying.current = playing;
     if (playing) invalidate();
   }, -2);
@@ -120,8 +126,8 @@ export default function Experience() {
       <ExhaustTrail />
       <group visible={selectedView !== 'cine'}><LocalTrajectory /></group>
       <Parachute />
-      <Earth />
-      <Splashdown />
+      <Earth impact={impact} />
+      <Splashdown elapsed={impact} />
     </group>
     <group ref={map} visible={false}><Suspense fallback={null}>{isGeographic(selectedView) && <RegionalMap />}</Suspense></group>
     {selectedView === 'cine' && <SuborbitalCinema rocket={rocket} />}

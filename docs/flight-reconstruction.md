@@ -202,3 +202,25 @@ enfriamiento del borde son ilustrativos. Las partículas de la plataforma perman
 en tierra. La estela en vuelo se reconstruye a partir de los últimos 1,6 s de
 trayectoria simulada y se desvanece tras el corte. No se han importado imágenes
 ni se han deducido parámetros de funcionamiento del motor de los fotogramas.
+
+## Superficie del Atlántico y contacto lateral
+
+El [testimonio y la fotografía publicados por Diario de Huelva](https://www.diariodehuelva.es/provincia/miura-pudo-recuperar-porque-hundio-mar-choque-lateral-amerizaje/20231011134641309675.html)
+respaldan la hipótesis del contacto lateral y el descenso con paracaídas.
+Para comparar la escala del vehículo sobre el agua se consultaron también
+la [fotografía de la ESA](https://www.esa.int/ESA_Multimedia/Images/2019/04/Drop_test_of_microlauncher_first_stage)
+y el [vídeo del ensayo de caída de 2019](https://www.esa.int/ESA_Multimedia/Videos/2019/04/Reusability_Drop_test_of_microlauncher_s_demonstration_first_stage)
+(en particular, la vista del mar hacia 00:52). Ese ensayo diurno corresponde
+a un demostrador de MIURA 5. No documenta el estado del golfo durante SN1.
+
+En la vista de vuelo se superponen seis trenes de olas con dispersión de aguas
+profundas. Las pendientes modulan el reflejo del cielo y de una luz fría
+ilustrativa. La posición de esa luz, las amplitudes y las direcciones no proceden
+de mediciones de aquella noche. El reflejo del fuselaje se aproxima por su eje.
+La altitud del simulador sigue referida al nivel medio del mar.
+
+Al llegar a T+306 s el reloj de misión se detiene. Un efecto visual de 1,35 s
+muestra el avance de la espuma y la caída de las gotas a ambos lados del vehículo.
+El enlace directo al final y la preferencia de movimiento reducido muestran el
+fotograma final. El efecto no prolonga la duración publicada ni representa el
+hundimiento. Las referencias externas solo se enlazan.

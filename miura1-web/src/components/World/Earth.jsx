@@ -4,6 +4,8 @@ import { missionStore } from '../../utils/missionStore';
 import { sampleFlight } from '../../utils/flightModel';
 import { useTexture } from '@react-three/drei';
 import { SRGBColorSpace } from 'three';
+import { nightSea } from './nightSea';
+import { impactYaw } from '../../utils/splash';
 import { nightLighting } from '../../utils/nightLighting';
 import { datumOffset, gulf, sentinel } from '../../utils/arenosillo';
 import { EARTH_RADIUS_M, LAUNCH_SITE } from '../../utils/geography';
@@ -38,10 +40,7 @@ const fragmentShader = `
     return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x),
                mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y);
   }
-  // Filter ripples smaller than a pixel as the camera climbs.
-  float wave(vec2 p, vec2 k, float frequency, float footprint) {
-    return sin(dot(p, k) - seconds * frequency) * (1. - smoothstep(.3, 2., footprint * length(k)));
-  }
+  ${nightSea}
   // Integrate a finite cloud layer in the east/south launch frame.
   // Midpoint samples remain stationary when the timeline is paused.
   vec3 clouds(vec3 background, vec3 d, float h) {
@@ -99,21 +98,7 @@ const fragmentShader = `
     vec3 surface = mix(texture2D(gulfMap,uv).rgb,coast.rgb,coast.a);
     float footprint = max(length(dFdx(p)), length(dFdy(p)));
     if (elevation < 0. && distanceToSea < 850.) {
-      vec2 drift = p * vec2(.15, .29) - seconds * vec2(.14, .26);
-      p += 4. * vec2(noise(drift), noise(drift + 18.3));
-      float swell = wave(p, vec2(.36, .51), 2.46, footprint)
-                  + wave(p, vec2(-.83, .31), 2.93, footprint)
-                  + .75 * wave(p, vec2(1.21, 2.53), 5.2, footprint)
-                  + .45 * wave(p, vec2(-3.74, 4.12), 7.38, footprint);
-      float glint = pow(clamp(.38 + .23 * swell, 0., 1.), 5.);
-      ocean += vec3(.044, .093, .13) * glint * (1. - smoothstep(60., 850., distanceToSea));
-    }
-    if (elevation<0. && distanceToSea<650.) {
-      float detail = noise(p*vec2(.34,1.31)+seconds*.31);
-      float chop = noise(p*vec2(1.5,4.7)-seconds*.55+detail);
-      float sheen = pow(max(0.,dot(d,normalize(vec3(-.44,-.24,-.87)))),22.);
-      ocean += vec3(.024,.068,.107)*(.4+detail+chop*chop+sheen*chop*4.)*
-        (1.-smoothstep(55.,650.,distanceToSea));
+      ocean = seaLight(d,p,footprint,distanceToSea);
     }
     vec3 night = surface*vec3(.16,.22,.33)+vec3(.001,.002,.006);
     ocean = mix(ocean,night,inside*smoothstep(150.,1300.,hit));
@@ -134,7 +119,7 @@ const fragmentShader = `
   }
 `;
 
-export default function Earth() {
+export default function Earth({ impact }) {
   const sea = useRef();
   const [gulfMap,coastMap] = useTexture(['cadiz.webp','huelva-s2.webp'].map(file=>import.meta.env.BASE_URL+'textures/'+file), maps=>{
     for(const map of maps) map.colorSpace = SRGBColorSpace;
@@ -144,6 +129,7 @@ export default function Earth() {
     const flight = sampleFlight(missionStore.getSnapshot().time);
     const { time, track, downrangeM } = flight;
     const uniforms = sea.current.uniforms;
+    uniforms.impactAge.value = impact.current;
     uniforms.glow.value = nightLighting(flight).glow;
     uniforms.seconds.value = time;
     uniforms.datum.value = datumOffset(downrangeM);
@@ -155,6 +141,7 @@ export default function Earth() {
     <shaderMaterial ref={sea} vertexShader={vertexShader} fragmentShader={fragmentShader}
       uniforms={{ gulfMap:{value:gulfMap}, coastMap:{value:coastMap}, datum:{value:0},
         origin:{value:[LAUNCH_SITE.lon,LAUNCH_SITE.lat]}, gulfBox:{value:box(gulf)}, coastBox:{value:box(sentinel)},
+        impactAge:{value:0}, impactAxis:{value:[Math.cos(impactYaw),-Math.sin(impactYaw)]},
         glow: { value: 0 }, seconds: { value: 0 }, track: { value: [0, 0] }, radius: { value: EARTH_RADIUS_M } }} depthWrite={false} />
   </mesh>;
 }
