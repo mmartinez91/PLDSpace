@@ -1,5 +1,5 @@
 // Reviewed manually. Dates reflect publication, not predicted mission dates.
-export const reviewed = '19 dic 2026';
+export const reviewed = '21 dic 2026';
 export const sources = {
   sn1: {
     publisher: 'PLD Space', title: 'MIURA 1 · Resultados del vuelo SN1',
@@ -8,6 +8,22 @@ export const sources = {
   five: {
     publisher: 'PLD Space', title: 'MIURA 5 · Etapas y motores',
     url: 'https://www.pldspace.com/miura-5.html',
+  },
+  throttle: {
+    publisher: 'ESA', title: 'Vídeo · Modulación de empuje del TEPREL-C',
+    url: 'https://www.esa.int/es/media/throttle-testing-for-miura-5-rocket-engine',
+  },
+  hotFire: {
+    publisher: 'PLD Space', title: 'Vídeo · 120 segundos de encendido del TEPREL-C',
+    url: 'https://www.youtube.com/watch?v=vRyZwdpsaHM',
+  },
+  structures: {
+    publisher: 'PLD Space', title: 'Validación de componentes y estructuras de MIURA 5',
+    url: 'https://www.pldspace.com/news/pld-space-avanza-desarrollo-miura-5.html',
+  },
+  drop: {
+    publisher: 'ESA', title: 'Vídeo · Ensayo de caída del demostrador de primera etapa',
+    url: 'https://www.esa.int/ESA_Multimedia/Videos/2019/04/Reusability_Drop_test_of_microlauncher_s_demonstration_first_stage',
   },
   tests: {
     publisher: 'PLD Space', title: 'Ensayos de sistema y previsión de vuelo',
@@ -72,7 +88,7 @@ export const projects = [
       ['Segunda etapa', 'TEPREL-C Vacuum', 'Un motor adaptado al vacío, con 75 kN de empuje y una tobera de 1,35 m de diámetro, continúa la aceleración tras la separación.'],
       ['Carga útil', 'Destino orbital', 'La cofia protege la carga en el ascenso. PLD Space contempla una etapa adicional opcional para ajustar la entrega en órbita.'],
     ],
-    sources: ['five', 'tests', 'interview', 'esa', 'sat', 'scale'],
+    sources: ['five', 'hotFire', 'throttle', 'tests', 'structures', 'drop', 'interview', 'esa', 'sat', 'scale'],
   },
   {
     id: 'miura-1', name: 'MIURA 1', category: 'Demostrador suborbital', status: 'Vuelo realizado',
@@ -134,7 +150,33 @@ export const milestones = [
   ['07 oct 2023', 'MIURA 1 alcanza 46 km sobre el Atlántico', 'sn1', 'miura-1'],
   ['27 jun 2024', 'PLD Space anuncia SPARK', 'spark', 'spark'],
   ['Feb 2026', 'Sateliot contrata el lanzamiento de dos Tritó', 'sat', 'miura-5'],
+  ['05 jun 2026', 'La ESA muestra la modulación de empuje del TEPREL-C', 'throttle', 'miura-5'],
+  ['Jul 2026', 'PLD Space califica la presurización de los tanques', 'five', 'miura-5'],
   ['27 ago 2026', 'La ESA publica los primeros contratos del European Launcher Challenge', 'esa', 'miura-9'],
   ['19 oct 2026', 'Comienzan los ensayos de sistema de MIURA 5', 'tests', 'miura-5'],
   ['02 dic 2026', 'PLD Space explica la transición de MIURA 5 a MIURA 9 y Next', 'scale', 'miura-9'],
+  ['16 dic 2026', 'PLD Space publica el encendido de 120 segundos del TEPREL-C', 'hotFire', 'miura-5'],
+];
+
+export const testCampaigns = [
+  ['Propulsión', '16 dic 2026', 'Encendido realizado', 'TEPREL-C · Primera etapa',
+    'PLD Space publicó un encendido de 120 segundos de un motor en banco. La primera etapa está diseñada para llevar cinco. El vídeo documenta una prueba individual dentro de la campaña de calificación.', 'hotFire'],
+  ['Propulsión', '19 oct 2026', 'Campaña iniciada', 'TEPREL-C Vac · Segunda etapa',
+    'PLD Space comunicó el inicio de las pruebas de las primeras unidades en configuración de vuelo de ambas variantes. El motor de vacío tiene una tobera distinta. Los 120 segundos del vídeo corresponden al motor de primera etapa.', 'tests'],
+  ['Propulsión', '19 oct 2026', 'Pruebas realizadas', 'Turbobombas y generadores de gas',
+    'El equipo ensayó estos componentes por separado y probó modelos de calificación integrados. Los resultados sirvieron para preparar los motores en configuración de vuelo.', 'tests'],
+  ['Propulsión', '05 jun 2026', 'Ensayo realizado', 'Modulación de empuje del TEPREL-C',
+    'La ESA publicó imágenes de una prueba para estudiar cómo variar el empuje del motor. El objetivo es controlar la primera etapa durante futuras reentradas. El ensayo se hizo en tierra y el retorno en vuelo queda por demostrar.', 'throttle'],
+  ['Sistemas', '19 oct 2026', 'Campaña iniciada', 'Segunda etapa integrada',
+    'La unidad de ensayo reúne estructura, alimentación, propulsión y aviónica. La campaña estudia cómo funcionan juntos. La comunicación de octubre describe el inicio de las pruebas de sistema.', 'tests'],
+  ['Sistemas', 'Jul 2026', 'Sistema calificado', 'Presurización de los tanques',
+    'La campaña comprobó el control de la presión con caudales nominales de propelente, incluida la respuesta conjunta de la electrónica y el software de vuelo.', 'five'],
+  ['Estructuras', '19 oct 2026', 'Ensayos completados', 'Separación de etapas',
+    'En Teruel se verificaron las conexiones entre las etapas, las órdenes de separación y su secuencia temporal. La separación que muestra el simulador orbital sigue siendo ilustrativa.', 'tests'],
+  ['Estructuras', '19 oct 2026', 'Ensayos completados', 'Cofia de la carga útil',
+    'PLD Space completó las campañas de dos modelos de calificación de la cofia e incorporó los resultados al diseño de vuelo.', 'tests'],
+  ['Estructuras', '2025', 'Pruebas realizadas', 'Tanques e interetapa',
+    'La validación de estructuras metálicas y compuestas incluyó ensayos a temperatura ambiente y criogénica, además de pruebas de compresión y flexión.', 'structures'],
+  ['Recuperación', 'Abr 2019', 'Ensayo realizado', 'Caída de un demostrador',
+    'Un helicóptero soltó un demostrador de primera etapa sobre el mar para estudiar el descenso con paracaídas y la recuperación. El vídeo de la ESA corresponde a ese prototipo.', 'drop'],
 ];

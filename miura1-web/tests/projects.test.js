@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { projects, sources, milestones } from '../src/data/projects.js';
+import { projects, sources, milestones, testCampaigns } from '../src/data/projects.js';
 
 test('each project and milestone has traceable sources and a unique project route', () => {
   const routes = new Set(projects.map(p => p.id));
@@ -16,4 +16,14 @@ test('each project and milestone has traceable sources and a unique project rout
     assert.ok(sources[source], source);
     assert.ok(routes.has(route), route);
   }
+});
+
+test('Las fichas de ensayo remiten a fuentes de MIURA 5 y distinguen la variante de vacío', () => {
+  const project = projects.find(p=>p.id==='miura-5');
+  for(const [,date,status,title,body,id] of testCampaigns){
+    assert.ok(date && status && title && body);
+    assert.ok(project.sources.includes(id));
+  }
+  assert.equal(testCampaigns.filter(row=>row[5]==='hotFire').length,1);
+  assert.equal(testCampaigns.find(row=>row[3].includes('Vac'))[2],'Campaña iniciada');
 });

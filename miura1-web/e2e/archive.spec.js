@@ -50,3 +50,28 @@ test('the flight simulator can be reopened from the archive and via shared links
   await expect(page.getByRole('slider')).toHaveValue('220');
   await expect(page.getByRole('button', { name: 'Reproducir misión' })).toBeEnabled();
 });
+
+test('MIURA 5 permite recorrer el ensayo y consultar avances por sistema sin WebGL', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('./#miura-5');
+  await page.getByRole('link',{name:/Ver ensayos/}).click();
+  await expect(page).toHaveURL(/#ensayos-5$/);
+  await expect(page.getByText('Ver vídeo oficial')).toHaveAttribute('href',sources.hotFire.url);
+  await page.getByText('Reproducir ensayo').click();
+  const clock = page.locator('.bench-panel output');
+  await expect(clock).not.toHaveText('0 / 120 s');
+  await page.getByText('Pausar ensayo').click();
+  const range = page.getByRole('slider');
+  await range.press('End');
+  await expect(clock).toHaveText('120 / 120 s');
+  await page.getByText('Repetir ensayo').click();
+  await expect(clock).not.toHaveText('120 / 120 s');
+  await range.press('Home');
+  await page.getByRole('button',{name:'Propulsión'}).click();
+  await expect(page.locator('.campaign-list article')).toHaveCount(4);
+  await page.getByRole('button',{name:'Recuperación'}).click();
+  await expect(page.locator('.campaign-list article')).toHaveCount(1);
+  await expect(page.locator('.campaign-list a')).toHaveAttribute('href',sources.drop.url);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await expect(page.locator('canvas')).toHaveCount(0);
+});

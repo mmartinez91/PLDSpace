@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { projects, sources, milestones, reviewed } from '../data/projects';
+import TestCampaigns from './TestCampaigns';
 import VehicleArt from './VehicleArt';
 import '../archive.css';
 
@@ -43,7 +44,8 @@ function Hero({ project }) {
         <p>{item.summary}</p>
         {!project && <div className="hero-actions"><a className="solid" href={'#'+item.id}>Explorar proyecto <span>↗</span></a>
           <a className="play-link" href="#t=-10"><span>▶</span> Revivir MIURA 1</a></div>}
-        {project?.id === 'miura-5' && <a className="solid" href="#vuelo-5">Simular vuelo 3D <span>▶</span></a>}
+        {project?.id === 'miura-5' && <div className="hero-actions"><a className="solid" href="#vuelo-5">Simular vuelo 3D <span>▶</span></a>
+          <a className="play-link" href="#ensayos-5">Ver ensayos <span>→</span></a></div>}
         {project?.id === 'miura-1' && <a className="solid" href="#t=-10">Revivir el vuelo <span>▶</span></a>}
         {project && <dl className="facts">{item.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
       </div>
@@ -106,7 +108,7 @@ function Records({ timeline }) {
     <p>{timeline ? 'Hitos documentados por fecha. Un anuncio de lanzamiento figura en la fecha del anuncio, no como un vuelo realizado.' :
       'Usamos información de acceso público (OSINT). Contrastamos las fichas del fabricante con documentos institucionales y entrevistas. Las cifras de vehículos en desarrollo son objetivos de diseño. Revisamos los datos a mano y damos prioridad a los comunicados más recientes para los calendarios.'}</p>
     {timeline ? <ol>{milestones.map(([date, headline, source, project]) =>
-      <li key={date}><span>{date}</span><a href={'#'+project}>{headline} →</a><LinkSource id={source} compact/></li>)}</ol>
+      <li key={date}><span>{date}</span><a href={['hotFire','throttle'].includes(source) ? '#ensayos-5' : '#'+project}>{headline} →</a><LinkSource id={source} compact/></li>)}</ol>
       : <Bibliography/>}
   </section>;
 }
@@ -130,7 +132,7 @@ export default function Archive({ route }) {
       <span className="fan-label">WEB FAN<span> <b>/</b> INDEPENDIENTE</span></span>
     </header>
     <main>
-      {project ? <Project project={project}/> : records ? <Records timeline={route==='cronologia'}/> :
+      {route==='ensayos-5' ? <TestCampaigns/> : project ? <Project project={project}/> : records ? <Records timeline={route==='cronologia'}/> :
         <>{route !== 'proyectos' && <Hero/>}<Catalog/></>}
     </main>
     <footer className="orbit-inner">
