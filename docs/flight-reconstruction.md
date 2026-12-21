@@ -168,3 +168,21 @@ de azul representan profundidad. El agua permanece a cota cero. La etiqueta
 del mapa estima la superficie o el fondo bajo la posición simulada del vehículo.
 Estas muestras no identifican el lugar real de caída. Véanse las
 [fuentes y licencias](../miura1-web/public/textures/README.md).
+
+## Luz nocturna y atmósfera de MIURA 1
+
+La hora publicada por [PLD Space](https://www.pldspace.com/miura-1.html)
+sitúa el vuelo de madrugada. La [imagen de la rampa de RTVE](https://www.rtve.es/play/videos/informativo-24h/miura-1-primer-cohete-privado-cien-cien-espanol-espacio/6984431/)
+y la [fotografía de la estela](https://commons.wikimedia.org/wiki/File:Estela_del_lanzamiento_exitoso_del_cohete_MIURA_1.jpg)
+orientan el contraste entre el vehículo iluminado, el cielo oscuro y el halo cálido.
+La estela de larga exposición acumula luz durante el ascenso. En tiempo real
+se representa el foco móvil y se atenúa el resplandor de la rampa al ganar altura.
+[Vídeo del primer vuelo de PLD Space](https://www.youtube.com/watch?v=vxILM2ZdNhA).
+Las referencias se enlazan sin incorporar sus imágenes al simulador.
+
+En las cámaras locales se integra la densidad de una capa de nubes en diez
+muestras por rayo. El intervalo de 2150 a 3650 m, el viento, el claro sobre
+la rampa y la exposición son opciones artísticas. La bruma usa una escala
+vertical de 8200 m y el horizonte sigue la curvatura terrestre. No disponemos
+de un perfil meteorológico verificado del vuelo. Todos estos efectos dependen
+del tiempo de misión y dejan intacta la trayectoria.

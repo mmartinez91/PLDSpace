@@ -4,6 +4,7 @@ import { missionStore } from '../../utils/missionStore';
 import { sampleFlight } from '../../utils/flightModel';
 import { useTexture } from '@react-three/drei';
 import { SRGBColorSpace } from 'three';
+import { nightLighting } from '../../utils/nightLighting';
 import { datumOffset, gulf, sentinel } from '../../utils/arenosillo';
 import { EARTH_RADIUS_M, LAUNCH_SITE } from '../../utils/geography';
 
@@ -21,7 +22,7 @@ const vertexShader = `
 const fragmentShader = `
   varying vec3 ray;
   uniform float radius;
-  uniform float seconds, datum;
+  uniform float seconds, datum, glow;
   uniform sampler2D gulfMap, coastMap;
   uniform vec4 gulfBox, coastBox;
   uniform vec2 origin;
@@ -40,6 +41,34 @@ const fragmentShader = `
   // Filter ripples smaller than a pixel as the camera climbs.
   float wave(vec2 p, vec2 k, float frequency, float footprint) {
     return sin(dot(p, k) - seconds * frequency) * (1. - smoothstep(.3, 2., footprint * length(k)));
+  }
+  // Integrate a finite cloud layer in the east/south launch frame.
+  // Midpoint samples remain stationary when the timeline is paused.
+  vec3 clouds(vec3 background, vec3 d, float h) {
+    float slope = abs(d.y)<.0001 ? .0001 : d.y;
+    vec2 ends = (vec2(2150.,3650.)-h)/slope;
+    float start = max(0.,min(ends.x,ends.y));
+    float stop = min(115000.,max(ends.x,ends.y));
+    if(stop<=start) return background;
+    float stepM = (stop-start)/10.;
+    float transmission = 1.;
+    vec3 scattered = vec3(0.);
+    for(int i=0;i<10;i++){
+      float t = start+(float(i)+.5)*stepM;
+      float z = (h+t*d.y-2150.)/1500.;
+      vec2 world = track+cameraPosition.xz+t*d.xz;
+      vec2 q = (world-vec2(7.,2.)*seconds)*.00019;
+      float profile = 4.*z*(1.-z);
+      float body = noise(q)+.42*noise(q*3.2+z*.55)+.18*noise(q*10.-z*2.);
+      float density = smoothstep(.87,1.26,body-.42*(1.-profile))*profile;
+      density *= smoothstep(700.,3500.,length(world))*(1.-smoothstep(39000.,115000.,t));
+      float opacity = 1.-exp(-density*stepM*.002);
+      vec3 light = mix(vec3(.003,.005,.009),vec3(.054,.078,.115),z*z);
+      light += vec3(.038,.018,.006)*glow*exp(-length(world)/5000.);
+      scattered += transmission*opacity*light;
+      transmission *= 1.-opacity;
+    }
+    return scattered+background*transmission;
   }
   void main() {
     float h = max(cameraPosition.y+datum, 0.);
@@ -89,14 +118,17 @@ const fragmentShader = `
     vec3 night = surface*vec3(.16,.22,.33)+vec3(.001,.002,.006);
     ocean = mix(ocean,night,inside*smoothstep(150.,1300.,hit));
     vec3 color = mix(ocean, sky, smoothstep(-.001, .001, elevation));
-    color += vec3(.008, .028, .046) * haze;
-    // Broken cloud banks seen from above, fading at the horizon and below the layer.
-    if(h>3600. && d.y<-.01){
-      vec2 uv=(track+cameraPosition.xz+(h-3500.)/(-d.y)*d.xz)*.00023;
-      float bank=noise(uv)+.46*noise(uv*3.1)+.21*noise(uv*9.3)+.09*noise(uv*22.);
-      float cloud=smoothstep(.91,1.42,bank)*smoothstep(.01,.21,-d.y)*smoothstep(3600.,6400.,h);
-      color=mix(color,vec3(.09,.125,.17)*bank,cloud*.65);
-    }
+    // Exponential air column and a narrow limb above the geometric horizon.
+    float air = exp(-h/8200.);
+    float limb = exp(-abs(elevation-.009)*mix(13.,72.,high));
+    float inland = smoothstep(-.4,.95,dot(d.xz,vec2(-.55,-.835)));
+    color += vec3(.004,.009,.014)*haze + vec3(.009,.025,.052)*limb*(1.-.73*air);
+    color += vec3(.028,.014,.005)*air*inland*haze;
+    color = clouds(color,d,h);
+    // Warm light scattered near the pad during ignition.
+    vec3 toPad = vec3(-track.x,4.,-track.y)-cameraPosition;
+    float facing = max(0.,dot(d,normalize(toPad)));
+    color += vec3(.52,.226,.069)*glow*pow(facing,14.)/(1.+dot(toPad,toPad)*.001);
     gl_FragColor = vec4(color, 1.);
     #include <colorspace_fragment>
   }
@@ -109,8 +141,10 @@ export default function Earth() {
   });
   const box = b=>[b.west,b.south,b.east-b.west,b.north-b.south];
   useFrame(() => {
-    const { time, track, downrangeM } = sampleFlight(missionStore.getSnapshot().time);
+    const flight = sampleFlight(missionStore.getSnapshot().time);
+    const { time, track, downrangeM } = flight;
     const uniforms = sea.current.uniforms;
+    uniforms.glow.value = nightLighting(flight).glow;
     uniforms.seconds.value = time;
     uniforms.datum.value = datumOffset(downrangeM);
     uniforms.track.value[0] = track[0];
@@ -121,6 +155,6 @@ export default function Earth() {
     <shaderMaterial ref={sea} vertexShader={vertexShader} fragmentShader={fragmentShader}
       uniforms={{ gulfMap:{value:gulfMap}, coastMap:{value:coastMap}, datum:{value:0},
         origin:{value:[LAUNCH_SITE.lon,LAUNCH_SITE.lat]}, gulfBox:{value:box(gulf)}, coastBox:{value:box(sentinel)},
-        seconds: { value: 0 }, track: { value: [0, 0] }, radius: { value: EARTH_RADIUS_M } }} depthWrite={false} />
+        glow: { value: 0 }, seconds: { value: 0 }, track: { value: [0, 0] }, radius: { value: EARTH_RADIUS_M } }} depthWrite={false} />
   </mesh>;
 }

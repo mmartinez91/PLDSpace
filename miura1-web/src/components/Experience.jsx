@@ -4,6 +4,7 @@ import { OrbitControls } from '@react-three/drei';
 import { Vector3 } from 'three';
 import SuborbitalCinema from './SuborbitalCinema';
 import Splashdown from './Splashdown';
+import { nightLighting } from '../utils/nightLighting';
 import Rocket from './Rocket';
 import LocalTrajectory from './LocalTrajectory';
 import { mapPosition, MAP_SCALE } from '../utils/regionalMap';
@@ -26,6 +27,7 @@ export default function Experience() {
   const selectedView = useMission(s => s.view);
   const rocket = useRef(), ground = useRef();
   const local = useRef(), map = useRef(), controls = useRef();
+  const ambient = useRef(), key = useRef(), warm = useRef();
   const lastView = useRef('');
   const invalidate = useThree(state => state.invalidate);
   const direction = useMemo(() => new Vector3(...surfacePosition(LAUNCH_SITE.lat, LAUNCH_SITE.lon)).normalize(), []);
@@ -45,6 +47,10 @@ export default function Experience() {
     const { time, view, inspect } = missionStore.getSnapshot();
     const flight = sampleFlight(time);
     const geographic = isGeographic(view);
+    const lighting = nightLighting(flight);
+    ambient.current.intensity = geographic ? .8 : lighting.ambient;
+    key.current.intensity = geographic ? 2.5 : lighting.key;
+    warm.current.intensity = geographic ? 1.8 : lighting.warm;
     local.current.visible = !geographic;
     map.current.visible = geographic;
     controls.current.enabled = geographic;
@@ -105,9 +111,9 @@ export default function Experience() {
   }, -1.5);
   return <>
     <color attach="background" args={['#040b13']} />
-    <ambientLight intensity={0.8} color="#9ab6db" />
-    <directionalLight position={[30, 60, 40]} intensity={2.5} color="#d7e6ff" />
-    <directionalLight position={[-20, 8, -20]} intensity={1.8} color="#ff884a" />
+    <ambientLight ref={ambient} intensity={0.8} color="#9ab6db" />
+    <directionalLight ref={key} position={[30, 60, 40]} intensity={2.5} color="#d7e6ff" />
+    <directionalLight ref={warm} position={[-20, 8, -20]} intensity={1.8} color="#ff884a" />
     <group ref={local}>
       <group ref={ground}><Arenosillo /><LaunchSite /><LaunchTower position={[-1.38, -0.24, 0]} /><SmokeParticles /></group>
       <Rocket ref={rocket} />
