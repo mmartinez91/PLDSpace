@@ -186,3 +186,19 @@ la rampa y la exposición son opciones artísticas. La bruma usa una escala
 vertical de 8200 m y el horizonte sigue la curvatura terrestre. No disponemos
 de un perfil meteorológico verificado del vuelo. Todos estos efectos dependen
 del tiempo de misión y dejan intacta la trayectoria.
+
+## Motor y escape de MIURA 1
+
+La [ficha de PLD Space](https://www.pldspace.com/miura-1.html) identifica un
+TEPREL-B de queroseno y oxígeno líquido. En el [vídeo de RTVE del 7 de octubre](https://www.rtve.es/play/videos/informativo-24h/miura-1-primer-cohete-privado-cien-cien-espanol-espacio/6984431/)
+se aprecia la diferencia entre la rampa iluminada, el destello de ignición
+y el foco cálido en ascenso (aproximadamente 00:05, 00:17 y 00:33 del vídeo).
+Son tiempos de montaje. La [fotografía de la estela](https://commons.wikimedia.org/wiki/File:Estela_del_lanzamiento_exitoso_del_cohete_MIURA_1.jpg)
+sirve como referencia de color. La exposición prolongada registra el movimiento
+de la fuente luminosa y no permite inferir la duración del humo.
+
+El perfil de la campana, las bandas de la llama, la expansión con la altura y el
+enfriamiento del borde son ilustrativos. Las partículas de la plataforma permanecen
+en tierra. La estela en vuelo se reconstruye a partir de los últimos 1,6 s de
+trayectoria simulada y se desvanece tras el corte. No se han importado imágenes
+ni se han deducido parámetros de funcionamiento del motor de los fotogramas.

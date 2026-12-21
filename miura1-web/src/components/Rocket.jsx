@@ -1,4 +1,4 @@
-import { DoubleSide } from 'three';
+import { DoubleSide, LatheGeometry, Vector2 } from 'three';
 import { forwardRef, useEffect, useMemo } from 'react';
 import { missionData } from '../data/missionData';
 import { createFin, createHull } from '../utils/vehicleGeometry';
@@ -7,6 +7,9 @@ import Airbrakes from './Airbrakes';
 import RocketFlame from './RocketFlame';
 
 const Rocket = forwardRef(function Rocket({ children, ...props }, ref) {
+  const bell = useMemo(() => new LatheGeometry([
+    [.227,0],[.221,.038],[.204,.095],[.179,.15],[.14,.21],[.113,.24],[.111,.26],
+  ].map(([r,y])=>new Vector2(r,y)),48),[]);
   const hull = useMemo(createHull, []);
   const fin = useMemo(createFin, []);
   const paint = useMemo(createVehiclePaint, []);
@@ -16,14 +19,18 @@ const Rocket = forwardRef(function Rocket({ children, ...props }, ref) {
       <mesh geometry={hull}>
         <meshStandardMaterial map={paint} roughness={0.43} metalness={0.09} />
       </mesh>
-      <mesh position={[0,.135,0]}>
-        <cylinderGeometry args={[.114,.227,.27,48,1,true]} />
-        <meshStandardMaterial color="#574f4d" metalness={.6} roughness={.36} side={DoubleSide}/>
+      <mesh geometry={bell}>
+        <meshStandardMaterial color="#786456" metalness={.68} roughness={.42} side={DoubleSide}/>
       </mesh>
-      <mesh position={[0,.224,0]}>
-        <cylinderGeometry args={[.142,.142,.025,32]}/><meshStandardMaterial color="#1c1718"/>
+      <mesh position={[0,.251,0]}>
+        <cylinderGeometry args={[.11,.11,.012,32]}/><meshStandardMaterial color="#161315"/>
       </mesh>
-      {[[.014,.23],[.16,.172],[.255,.16],[.34,.344],[.49,.355],[1.94,.352],[9.42,.354],[11.41,.353]].map(([y,r])=>
+      {[[.042,.222],[.1,.205],[.15,.181],[.21,.143]].map(([y,r])=>
+        <mesh key={y} position={[0,y,0]}>
+          <cylinderGeometry args={[r,r,.009,48,1,true]}/>
+          <meshStandardMaterial color="#94847b" roughness={.37} metalness={.72}/>
+        </mesh>)}
+      {[[.255,.16],[.34,.344],[.49,.355],[1.94,.352],[9.42,.354],[11.41,.353]].map(([y,r])=>
         <mesh key={y} position={[0,y,0]}>
           <cylinderGeometry args={[r,r,.024,48]}/><meshStandardMaterial color="#989891" metalness={.6} roughness={.45}/>
         </mesh>)}

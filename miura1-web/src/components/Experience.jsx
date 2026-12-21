@@ -14,7 +14,7 @@ import { datumOffset, deckHeight } from '../utils/arenosillo';
 import Earth from './World/Earth';
 import { useMission } from '../utils/useMission';
 import LaunchSite from './World/LaunchSite';
-import SmokeParticles from './Particles';
+import SmokeParticles, { ExhaustTrail } from './Particles';
 import Parachute from './Parachute';
 import { missionStore, isGeographic } from '../utils/missionStore';
 import { sampleFlight } from '../utils/flightModel';
@@ -117,6 +117,7 @@ export default function Experience() {
     <group ref={local}>
       <group ref={ground}><Arenosillo /><LaunchSite /><LaunchTower position={[-1.38, -0.24, 0]} /><SmokeParticles /></group>
       <Rocket ref={rocket} />
+      <ExhaustTrail />
       <group visible={selectedView !== 'cine'}><LocalTrajectory /></group>
       <Parachute />
       <Earth />
